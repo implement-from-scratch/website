@@ -11,8 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: npm
@@ -31,7 +31,7 @@ jobs:
           npm start -- -p 3000 &
           for i in $(seq 1 60); do curl -sf http://localhost:3000 > /dev/null && break; sleep 1; done
           node scripts/screenshots.mjs http://localhost:3000 screenshots
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: screenshots
