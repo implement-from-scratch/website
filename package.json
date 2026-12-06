@@ -4,10 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build 2>&1 | grep -v 'Converting circular structure to JSON' | grep -v 'property.*closes the circle' || exit ${PIPESTATUS[0]}",
+    "build": "bash -o pipefail -c \"next build 2>&1 | grep -v -e 'Converting circular structure to JSON' -e 'property.*closes the circle'\"",
     "build:clean": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.9",

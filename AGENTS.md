@@ -17,7 +17,12 @@ npm start
 
 # Run ESLint
 npm run lint
+
+# Type check
+npm run typecheck
 ```
+
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, and build on every pull request.
 
 **Note:** This project has no test framework configured. Do not write tests unless explicitly requested.
 
