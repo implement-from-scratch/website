@@ -4,10 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build 2>&1 | grep -v 'Converting circular structure to JSON' | grep -v 'property.*closes the circle' || exit ${PIPESTATUS[0]}",
+    "build": "next build",
     "build:clean": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.9",
@@ -25,7 +26,7 @@
     "katex": "^0.16.27",
     "mermaid": "^11.4.1",
     "next": "^14.2.0",
-    "next-mdx-remote": "^5.0.0",
+    "next-mdx-remote": "^6.0.0",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
     "rehype-katex": "^7.0.1",
