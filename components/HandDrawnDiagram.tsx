@@ -14,6 +14,8 @@ const FILLS = 6;
 
 interface HandDrawnDiagramProps {
   source: string;
+  /** Narrowest the drawing may shrink to before the card scrolls (px). */
+  minWidth?: number;
 }
 
 interface Shape {
@@ -140,7 +142,7 @@ function buildScene(diagram: ParsedDiagram, seed: number): { shapes: Shape[]; la
   return { shapes, labels };
 }
 
-export default function HandDrawnDiagram({ source }: HandDrawnDiagramProps) {
+export default function HandDrawnDiagram({ source, minWidth = 520 }: HandDrawnDiagramProps) {
   const [showAscii, setShowAscii] = useState(false);
   const svgRef = useRef<SVGSVGElement>(null);
 
@@ -183,13 +185,13 @@ export default function HandDrawnDiagram({ source }: HandDrawnDiagramProps) {
         ) : (
           <svg
             ref={svgRef}
-            className="diagram-hand mx-auto block"
-            width={width}
-            height={height}
+            className="diagram-hand mx-auto block h-auto w-full"
             viewBox={`0 0 ${width} ${height}`}
             role="img"
             aria-label={diagram.texts.map((t) => t.text).join(', ')}
-            style={{ maxWidth: 'none' }}
+            // Shrink to fit the column, but not so far that the handwriting
+            // becomes unreadable: below that the card scrolls sideways.
+            style={{ maxWidth: width, minWidth: Math.min(width, minWidth) }}
           >
             {scene.shapes.map((shape, i) =>
               shape.kind === 'fill' ? (

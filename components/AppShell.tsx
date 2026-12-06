@@ -2,11 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useState } from 'react';
 import { PILLARS, Pillar } from '@/config/repos';
 import type { GuideSummary } from '@/lib/site';
 import { useTheme } from '@/components/ThemeProvider';
 import CommandPalette from '@/components/CommandPalette';
+import InlineText from '@/components/InlineText';
 
 interface AppShellProps {
   guides: GuideSummary[];
@@ -17,15 +18,15 @@ function Wordmark() {
   return (
     <Link href="/" className="flex items-center gap-2.5 rounded-md" aria-label="Implement From Scratch home">
       <span
-        className="flex size-8 items-center justify-center rounded-[7px] border-[1.5px] border-edge-strong bg-pastel-yellow font-mono text-[13px] font-black text-[#111] shadow-sm"
+        className="flex size-9 items-center justify-center rounded-[8px] border-[1.5px] border-ink bg-[var(--accent)] font-mono text-[14px] font-bold text-white shadow-[2px_2px_0_var(--ink)]"
         aria-hidden="true"
       >
         {'{}'}
       </span>
-      <span className="text-[15px] font-black uppercase leading-[0.95] tracking-[-0.04em]">
-        Implement
+      <span className="font-display text-[17px] font-bold leading-[1.02] tracking-[-0.02em]">
+        implement
         <br />
-        From Scratch
+        <span className="text-ink-3">from scratch</span>
       </span>
     </Link>
   );
@@ -102,7 +103,7 @@ function Sidebar({ guides, onSearch, onNavigate }: { guides: GuideSummary[]; onS
                   }`}
                 >
                   <span className="swatch" style={{ background: PILLARS[pillar].color }} aria-hidden="true" />
-                  <span className="min-w-0 flex-1 truncate">{guide.title}</span>
+                  <span className="min-w-0 flex-1 truncate"><InlineText text={guide.title} /></span>
                   <span className="font-mono text-[11px] font-bold opacity-60" aria-label={`${guide.chapters.length} chapters`}>
                     {guide.chapters.length}
                   </span>
@@ -145,6 +146,25 @@ function ThemeToggle() {
 export default function AppShell({ guides, children }: AppShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  // Desktop only: the sidebar can be folded away to give the page more room.
+  const [collapsed, setCollapsed] = useState(false);
+
+  // The <head> script applies the saved choice as a class before first paint;
+  // the layout reads that class (globals.css), so there is no flash.
+  useEffect(() => {
+    setCollapsed(document.documentElement.classList.contains('sidebar-collapsed'));
+  }, []);
+
+  const toggleSidebar = useCallback(() => {
+    const next = !document.documentElement.classList.contains('sidebar-collapsed');
+    document.documentElement.classList.toggle('sidebar-collapsed', next);
+    setCollapsed(next);
+    try {
+      localStorage.setItem('sidebar', next ? 'collapsed' : 'open');
+    } catch {
+      /* Storage unavailable; the choice lasts for this page. */
+    }
+  }, []);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -152,17 +172,21 @@ export default function AppShell({ guides, children }: AppShellProps) {
         event.preventDefault();
         setSearchOpen(true);
       }
+      if ((event.metaKey || event.ctrlKey) && event.key === '\\') {
+        event.preventDefault();
+        toggleSidebar();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [toggleSidebar]);
 
   useEffect(() => {
     document.body.style.overflow = drawerOpen ? 'hidden' : '';
   }, [drawerOpen]);
 
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
+    <div className="app-grid min-h-screen">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[300] focus:rounded-md focus:border-2 focus:border-ink focus:bg-surface focus:px-3 focus:py-2"
@@ -171,7 +195,7 @@ export default function AppShell({ guides, children }: AppShellProps) {
       </a>
 
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen border-r border-edge bg-paper-2 lg:block">
+      <aside className="app-sidebar sticky top-0 h-screen border-r border-edge bg-paper-2">
         <Sidebar guides={guides} onSearch={() => setSearchOpen(true)} onNavigate={() => undefined} />
       </aside>
 
@@ -204,12 +228,26 @@ export default function AppShell({ guides, children }: AppShellProps) {
               <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
             </svg>
           </button>
-          <div className="lg:hidden">
-            <Link href="/" className="text-[14px] font-black uppercase tracking-[-0.04em]">
-              Implement From Scratch
+          <button
+            type="button"
+            onClick={toggleSidebar}
+            className="hidden size-9 items-center justify-center rounded-md border border-edge bg-surface shadow-sm transition-transform hover:-translate-y-px lg:flex"
+            aria-label={collapsed ? 'Show sidebar' : 'Hide sidebar'}
+            aria-pressed={!collapsed}
+            title={collapsed ? 'Show sidebar (Ctrl+\\)' : 'Hide sidebar (Ctrl+\\)'}
+          >
+            <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.1} aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2.5" />
+              <path d="M9 4v16" />
+              {collapsed ? <path d="m13 10 2 2-2 2" strokeLinecap="round" strokeLinejoin="round" /> : <path d="m15 10-2 2 2 2" strokeLinecap="round" strokeLinejoin="round" />}
+            </svg>
+          </button>
+          <div className="topbar-wordmark">
+            <Link href="/" className="font-display text-[16px] font-bold tracking-[-0.02em]">
+              implement <span className="text-ink-3">from scratch</span>
             </Link>
           </div>
-          <p className="label hidden lg:block">Build it to understand it</p>
+          <p className="topbar-tagline label">Build it to understand it</p>
           <div className="ms-auto flex items-center gap-2">
             <button
               type="button"
@@ -235,7 +273,7 @@ export default function AppShell({ guides, children }: AppShellProps) {
           </div>
         </header>
 
-        <main id="main-content" className="flex-1 px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+        <main id="main-content" className="min-w-0 flex-1 overflow-x-clip px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
           {children}
         </main>
 

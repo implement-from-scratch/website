@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PILLARS } from '@/config/repos';
 import type { GuideSummary } from '@/lib/site';
+import { plainText } from '@/components/InlineText';
 
 interface Entry {
   title: string;
@@ -31,15 +32,15 @@ export default function CommandPalette({ guides, open, onClose }: CommandPalette
     () =>
       guides.flatMap((guide) => [
         {
-          title: guide.title,
+          title: plainText(guide.title),
           subtitle: `${PILLARS[guide.pillar].label} · ${guide.chapters.length} chapters`,
           href: `/${guide.name}`,
           color: PILLARS[guide.pillar].color,
           kind: 'guide' as const,
         },
         ...guide.chapters.map((chapter) => ({
-          title: chapter.title,
-          subtitle: `${guide.title}${chapter.number ? ` · Chapter ${chapter.number}` : ''}`,
+          title: plainText(chapter.title),
+          subtitle: `${plainText(guide.title)}${chapter.number ? ` · Chapter ${chapter.number}` : ''}`,
           href: `/${guide.name}/${chapter.slug}`,
           color: PILLARS[guide.pillar].color,
           kind: 'chapter' as const,
@@ -120,7 +121,7 @@ export default function CommandPalette({ guides, open, onClose }: CommandPalette
                   <span className="block truncate text-[14px] font-bold">{entry.title}</span>
                   <span className="block truncate text-[12.5px] text-ink-3">{entry.subtitle}</span>
                 </span>
-                <span className="label">{entry.kind}</span>
+                <span className="label label-plain">{entry.kind}</span>
               </button>
             </li>
           ))}

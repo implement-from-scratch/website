@@ -10,8 +10,9 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Inter Variable"', '"Helvetica Neue"', 'Arial', 'system-ui', 'sans-serif'],
-        mono: ['ui-monospace', '"SF Mono"', 'SFMono-Regular', '"JetBrains Mono"', 'Menlo', 'monospace'],
+        sans: ['"IBM Plex Sans"', '"Helvetica Neue"', 'Arial', 'system-ui', 'sans-serif'],
+        display: ['"Bricolage Grotesque Variable"', '"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono Variable"', 'ui-monospace', '"SF Mono"', 'Menlo', 'monospace'],
         hand: ['Virgil', '"Comic Sans MS"', 'cursive'],
       },
       colors: {
@@ -28,14 +29,13 @@ module.exports = {
         'edge-strong': 'var(--edge-strong)',
         accent: 'var(--accent)',
         pastel: {
-          yellow: 'var(--yellow)',
-          blue: 'var(--blue)',
-          mint: 'var(--mint)',
-          lavender: 'var(--lavender)',
-          coral: 'var(--coral)',
-          pink: 'var(--pink)',
           orange: 'var(--orange)',
-          cyan: 'var(--cyan)',
+          blue: 'var(--blue)',
+          green: 'var(--green)',
+          violet: 'var(--violet)',
+          red: 'var(--red)',
+          yellow: 'var(--yellow)',
+          teal: 'var(--teal)',
         },
       },
       borderRadius: {

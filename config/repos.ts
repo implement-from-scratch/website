@@ -20,17 +20,17 @@ export interface PillarInfo {
 }
 
 export const PILLARS: Record<Pillar, PillarInfo> = {
-  foundations: { label: 'Foundations', color: 'var(--yellow)' },
+  foundations: { label: 'Foundations', color: 'var(--orange)' },
   networking: { label: 'Networking', color: 'var(--blue)' },
-  data: { label: 'Data Systems', color: 'var(--mint)' },
-  tooling: { label: 'Tooling', color: 'var(--lavender)' },
+  data: { label: 'Data Systems', color: 'var(--green)' },
+  tooling: { label: 'Tooling', color: 'var(--violet)' },
 };
 
 export const GUIDES: GuideConfig[] = [
   {
     name: 'ls-c',
     pillar: 'foundations',
-    summary: 'System calls, inodes, and directories: rebuild ls.',
+    summary: 'System calls, inodes, and directories: rebuild `ls`.',
   },
   {
     name: 'shell-c',
@@ -40,12 +40,12 @@ export const GUIDES: GuideConfig[] = [
   {
     name: 'memory-allocator-c',
     pillar: 'foundations',
-    summary: 'Where malloc gets memory, and how it hands it out.',
+    summary: 'Where `malloc` gets memory, and how it hands it out.',
   },
   {
     name: 'tcp-server-c',
     pillar: 'networking',
-    summary: 'Sockets and a non-blocking epoll event loop.',
+    summary: 'Sockets and a non-blocking `epoll` event loop.',
   },
 ];
 

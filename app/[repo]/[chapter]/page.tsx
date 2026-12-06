@@ -6,6 +6,7 @@ import { getGuides, GuideSummary } from '@/lib/site';
 import { PILLARS } from '@/config/repos';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import ChapterTOC from '@/components/ChapterTOC';
+import InlineText, { plainText } from '@/components/InlineText';
 
 export const revalidate = 3600;
 
@@ -20,7 +21,7 @@ async function findGuide(name: string): Promise<GuideSummary | undefined> {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const guide = await findGuide(params.repo);
   const chapter = guide?.chapters.find((c) => c.slug === params.chapter);
-  return guide && chapter ? { title: `${chapter.title} · ${guide.title}` } : {};
+  return guide && chapter ? { title: plainText(`${chapter.title} · ${guide.title}`) } : {};
 }
 
 export default async function ChapterPage({ params }: PageProps): Promise<React.JSX.Element> {
@@ -51,14 +52,14 @@ export default async function ChapterPage({ params }: PageProps): Promise<React.
           </Link>
           <span aria-hidden="true">/</span>
           <Link href={`/${guide.name}`} className="hover:text-ink">
-            {guide.title}
+            <InlineText text={guide.title} />
           </Link>
         </nav>
 
         <header className="mt-5">
           <div className="flex items-center gap-3">
             <span
-              className="flex size-11 items-center justify-center rounded-[10px] border-[1.5px] border-edge-strong font-mono text-[16px] font-black text-[#111] shadow-sm"
+              className="flex size-11 items-center justify-center rounded-[10px] border-[1.5px] border-edge-strong font-mono text-[16px] font-black text-[var(--on-pastel)] shadow-sm"
               style={{ background: pillar.color }}
             >
               {chapter.number || index + 1}
@@ -67,7 +68,7 @@ export default async function ChapterPage({ params }: PageProps): Promise<React.
               Chapter {index + 1} of {guide.chapters.length} · {minutes} min read
             </span>
           </div>
-          <h1 className="mt-4 text-[34px] font-extrabold leading-[1.05] tracking-[-0.04em] sm:text-[44px]">{chapter.title}</h1>
+          <h1 className="mt-4 text-[34px] font-extrabold leading-[1.05] tracking-[-0.04em] sm:text-[44px]"><InlineText text={chapter.title} /></h1>
           <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Progress through the guide">
             <div className="h-full rounded-full" style={{ width: `${progress}%`, background: pillar.color }} />
           </div>
@@ -77,26 +78,40 @@ export default async function ChapterPage({ params }: PageProps): Promise<React.
           <MarkdownRenderer content={content} repoName={guide.name} branch={repoInfo.default_branch} skipFirstHeading />
         </article>
 
-        <nav aria-label="Chapter navigation" className="mt-14 grid gap-3 border-t border-edge pt-8 sm:grid-cols-2">
+        <nav aria-label="Chapter navigation" className="mt-14 grid gap-3 border-t border-edge pt-6 sm:grid-cols-2">
           {prev ? (
-            <Link href={`/${guide.name}/${prev.slug}`} className="card-flat px-5 py-4 transition-shadow hover:shadow">
-              <span className="label">← Previous</span>
-              <span className="mt-1 block text-[15.5px] font-extrabold">{prev.title}</span>
+            <Link
+              href={`/${guide.name}/${prev.slug}`}
+              className="group flex items-center gap-3 rounded-[var(--r)] border border-edge bg-surface px-4 py-3 transition-colors hover:border-edge-strong"
+            >
+              <span className="text-ink-4 transition-transform group-hover:-translate-x-0.5" aria-hidden="true">
+                ←
+              </span>
+              <span className="min-w-0">
+                <span className="label label-plain block">previous</span>
+                <span className="block truncate text-[14.5px] font-semibold">
+                  <InlineText text={prev.title} />
+                </span>
+              </span>
             </Link>
           ) : (
-            <span />
+            <span className="hidden sm:block" />
           )}
-          {next ? (
-            <Link href={`/${guide.name}/${next.slug}`} className="card-flat px-5 py-4 text-right transition-shadow hover:shadow" style={{ background: `color-mix(in srgb, ${pillar.color} 18%, var(--surface))` }}>
-              <span className="label">Next →</span>
-              <span className="mt-1 block text-[15.5px] font-extrabold">{next.title}</span>
-            </Link>
-          ) : (
-            <Link href={`/${guide.name}`} className="card-flat px-5 py-4 text-right transition-shadow hover:shadow">
-              <span className="label">Finished</span>
-              <span className="mt-1 block text-[15.5px] font-extrabold">Back to {guide.title}</span>
-            </Link>
-          )}
+          <Link
+            href={next ? `/${guide.name}/${next.slug}` : `/${guide.name}`}
+            className="group flex items-center justify-end gap-3 rounded-[var(--r)] border border-edge bg-surface px-4 py-3 text-right transition-colors hover:border-edge-strong"
+            style={{ borderRightWidth: 3, borderRightColor: pillar.color }}
+          >
+            <span className="min-w-0">
+              <span className="label label-plain block">{next ? 'next' : 'finished'}</span>
+              <span className="block truncate text-[14.5px] font-semibold">
+                {next ? <InlineText text={next.title} /> : <>Back to <InlineText text={guide.title} /></>}
+              </span>
+            </span>
+            <span className="text-ink-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true">
+              →
+            </span>
+          </Link>
         </nav>
       </div>
 

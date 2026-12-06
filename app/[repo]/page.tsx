@@ -5,6 +5,7 @@ import { getMainReadme, getRepoInfo, parseDocsReadmeForRoadmapTree, RoadmapTreeN
 import { getGuides, GuideSummary } from '@/lib/site';
 import { PILLARS } from '@/config/repos';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
+import InlineText, { plainText } from '@/components/InlineText';
 
 export const revalidate = 3600;
 
@@ -18,7 +19,7 @@ async function findGuide(name: string): Promise<GuideSummary | undefined> {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const guide = await findGuide(params.repo);
-  return guide ? { title: guide.title, description: guide.description || guide.summary } : {};
+  return guide ? { title: plainText(guide.title), description: plainText(guide.description || guide.summary) } : {};
 }
 
 /** Chapters grouped by the "Part N" headings of docs/README.md. */
@@ -74,8 +75,8 @@ export default async function GuidePage({ params }: PageProps) {
           <span className="label">{pillar.label}</span>
         </div>
         <div className="px-6 pb-6 pt-5">
-          <h1 className="text-[36px] font-extrabold leading-[1.02] tracking-[-0.04em] sm:text-[46px]">{guide.title}</h1>
-          {guide.description && <p className="mt-3 max-w-3xl text-[16.5px] leading-relaxed text-ink-2">{guide.description}</p>}
+          <h1 className="text-[36px] font-extrabold leading-[1.02] tracking-[-0.04em] sm:text-[46px]"><InlineText text={guide.title} /></h1>
+          {guide.description && <p className="mt-3 max-w-3xl text-[16.5px] leading-relaxed text-ink-2"><InlineText text={guide.description} /></p>}
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <span className="chip">C</span>
             <span className="chip">{guide.chapters.length} chapters</span>
@@ -111,15 +112,15 @@ export default async function GuidePage({ params }: PageProps) {
                       className="card-flat flex h-full gap-4 px-4 py-4 transition-shadow hover:shadow"
                     >
                       <span
-                        className="flex size-9 shrink-0 items-center justify-center rounded-[8px] border-[1.5px] border-edge-strong font-mono text-[13px] font-black text-[#111]"
+                        className="flex size-9 shrink-0 items-center justify-center rounded-[8px] border-[1.5px] border-edge-strong font-mono text-[13px] font-black text-[var(--on-pastel)]"
                         style={{ background: pillar.color }}
                       >
                         {chapter.number || '·'}
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-[15.5px] font-extrabold leading-snug">{chapter.title}</span>
+                        <span className="block text-[15.5px] font-extrabold leading-snug"><InlineText text={chapter.title} /></span>
                         {chapter.description && (
-                          <span className="mt-1 line-clamp-2 block text-[13.5px] leading-snug text-ink-3">{chapter.description}</span>
+                          <span className="mt-1 line-clamp-2 block text-[13.5px] leading-snug text-ink-3"><InlineText text={chapter.description} /></span>
                         )}
                       </span>
                     </Link>

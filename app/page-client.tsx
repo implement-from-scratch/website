@@ -5,6 +5,8 @@ import dynamic from 'next/dynamic';
 import { useMemo, useState } from 'react';
 import { PILLARS, Pillar } from '@/config/repos';
 import type { GuideSummary } from '@/lib/site';
+import InlineText from '@/components/InlineText';
+import Scribble from '@/components/Scribble';
 
 const HandDrawnDiagram = dynamic(() => import('@/components/HandDrawnDiagram'), { ssr: false });
 
@@ -35,10 +37,10 @@ function GuideCard({ guide, index }: { guide: GuideSummary; index: number }) {
       <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
         <h3 className="text-[21px] font-extrabold leading-tight tracking-[-0.03em]">
           <Link href={`/${guide.name}`} className="after:absolute after:inset-0 after:content-['']">
-            {guide.title}
+            <InlineText text={guide.title} />
           </Link>
         </h3>
-        <p className="mt-2 line-clamp-3 text-[14.5px] leading-relaxed text-ink-2">{guide.description || guide.summary}</p>
+        <p className="mt-2 line-clamp-3 text-[14.5px] leading-relaxed text-ink-2"><InlineText text={guide.description || guide.summary} /></p>
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
           <span className="chip">C</span>
           <span className="chip">{guide.chapters.length} chapters</span>
@@ -79,7 +81,7 @@ export default function HomePageClient({ guides }: HomePageClientProps) {
         <div className="flex flex-col justify-center">
           <p className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-edge bg-surface px-2.5 py-0.5 text-[12px] font-semibold text-ink-2">
-              <span className="size-1.5 rounded-full bg-[var(--mint)]" aria-hidden="true" />
+              <span className="size-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
               {guides.length} guides · {chapterCount} chapters · open source
             </span>
           </p>
@@ -87,7 +89,7 @@ export default function HomePageClient({ guides }: HomePageClientProps) {
             Systems software,
             <br />
             <span className="text-[0.6em] font-bold tracking-[-0.03em]">rebuilt from </span>
-            <span className="mark mt-2">scratch.</span>
+            <Scribble>scratch.</Scribble>
           </h1>
           <p className="mt-6 max-w-[34rem] text-[17px] font-medium leading-snug">
             Memory allocators. Shells. TCP servers. Unix tools.{' '}
@@ -99,8 +101,8 @@ export default function HomePageClient({ guides }: HomePageClientProps) {
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             {firstGuide && (
-              <Link href={`/${firstGuide.name}`} className="btn btn-lg btn-yellow">
-                Start with {firstGuide.title}
+              <Link href={`/${firstGuide.name}`} className="btn btn-lg btn-accent">
+                Start with <InlineText text={firstGuide.title} />
               </Link>
             )}
             <a href="#guides" className="btn btn-lg btn-secondary">
@@ -113,11 +115,11 @@ export default function HomePageClient({ guides }: HomePageClientProps) {
           <div className="flex items-center gap-2 border-b border-edge px-5 py-3">
             <span className="label">How every guide works</span>
             <span className="ms-auto rounded-[4px] border border-edge bg-surface px-2 py-0.5 text-[11px] font-semibold text-ink-3">
-              hand-drawn diagrams
+              drawn from the ASCII in the docs
             </span>
           </div>
           <div className="flex flex-1 items-center justify-center px-2 [&_.card]:border-0 [&_.card]:bg-transparent [&_.card]:shadow-none [&_figure]:my-2">
-            <HandDrawnDiagram source={HOW_IT_WORKS} />
+            <HandDrawnDiagram source={HOW_IT_WORKS} minWidth={0} />
           </div>
           <div className="grid grid-cols-3 gap-px border-t border-edge bg-[var(--edge)]">
             {[
@@ -127,7 +129,7 @@ export default function HomePageClient({ guides }: HomePageClientProps) {
             ].map(([value, label]) => (
               <div key={label} className="bg-surface px-4 py-3">
                 <div className="text-[22px] font-extrabold tracking-[-0.03em]">{value}</div>
-                <div className="label">{label}</div>
+                <div className="label label-plain">{label}</div>
               </div>
             ))}
           </div>
@@ -150,14 +152,14 @@ export default function HomePageClient({ guides }: HomePageClientProps) {
                 className="card-flat flex items-center gap-4 px-4 py-3.5 transition-shadow hover:shadow"
               >
                 <span
-                  className="flex size-10 shrink-0 items-center justify-center rounded-[9px] border-[1.5px] border-edge-strong font-mono text-[15px] font-black text-[#111]"
+                  className="flex size-10 shrink-0 items-center justify-center rounded-[9px] border-[1.5px] border-edge-strong font-mono text-[15px] font-black text-[var(--on-pastel)]"
                   style={{ background: PILLARS[guide.pillar].color }}
                 >
                   {index + 1}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[15.5px] font-extrabold">{guide.title}</span>
-                  <span className="block truncate text-[13.5px] text-ink-3">{guide.summary}</span>
+                  <span className="block text-[15.5px] font-extrabold"><InlineText text={guide.title} /></span>
+                  <span className="block truncate text-[13.5px] text-ink-3"><InlineText text={guide.summary} /></span>
                 </span>
                 <span className="text-ink-4" aria-hidden="true">
                   →

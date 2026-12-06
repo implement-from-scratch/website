@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTheme } from '@/components/ThemeProvider';
 
 /** Mermaid's hand-drawn look, with the same palette as the ASCII diagrams. */
@@ -61,6 +61,25 @@ export default function MermaidDiagram({ code }: { code: string }) {
   const { theme } = useTheme();
   const [svg, setSvg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Mermaid's hand-drawn nodes are filled with hatching (hard-coded in
+  // Mermaid). Swap it for a solid fill so they match the other diagrams: hide
+  // the hatch strokes and fill the rough outline with the same color.
+  useLayoutEffect(() => {
+    const root = containerRef.current;
+    if (!root || !svg) return;
+    root.querySelectorAll<SVGGElement>('.node').forEach((node) => {
+      const paths = Array.from(node.querySelectorAll<SVGPathElement>('path'));
+      if (paths.length < 2) return;
+      const hatch = paths[0];
+      const color = hatch.getAttribute('stroke');
+      const outline = paths[paths.length - 1];
+      if (!color || color === 'none' || hatch.getAttribute('fill') !== 'none') return;
+      hatch.style.display = 'none';
+      outline.style.fill = color;
+    });
+  }, [svg]);
 
   useEffect(() => {
     let cancelled = false;
@@ -103,7 +122,7 @@ export default function MermaidDiagram({ code }: { code: string }) {
   return (
     <figure className="card my-8 overflow-x-auto p-4">
       {svg ? (
-        <div className="mermaid-hand flex justify-center" dangerouslySetInnerHTML={{ __html: svg }} />
+        <div ref={containerRef} className="mermaid-hand flex min-w-max justify-center" dangerouslySetInnerHTML={{ __html: svg }} />
       ) : (
         <div className="h-40 animate-pulse rounded bg-surface-2" aria-label="Loading diagram" />
       )}

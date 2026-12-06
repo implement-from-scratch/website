@@ -19,7 +19,13 @@ const variants = [
   { suffix: 'light', theme: 'light', viewport: { width: 1440, height: 1000 } },
   { suffix: 'dark', theme: 'dark', viewport: { width: 1440, height: 1000 } },
   { suffix: 'mobile', theme: 'light', viewport: { width: 390, height: 844 } },
+  { suffix: 'collapsed', theme: 'light', sidebar: 'collapsed', viewport: { width: 1440, height: 1000 } },
 ];
+
+// Long pages are saved as several images of at most SLICE pixels, top first,
+// so each one can be looked at on its own.
+const SLICE = 1400;
+const MAX_SLICES = 5;
 
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch();
@@ -27,20 +33,41 @@ let failures = 0;
 
 for (const variant of variants) {
   const context = await browser.newContext({ viewport: variant.viewport, deviceScaleFactor: 1 });
-  await context.addInitScript((theme) => localStorage.setItem('theme', theme), variant.theme);
+  await context.addInitScript(
+    ([theme, sidebar]) => {
+      localStorage.setItem('theme', theme);
+      localStorage.setItem('sidebar', sidebar);
+    },
+    [variant.theme, variant.sidebar ?? 'open']
+  );
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (err) => errors.push(err.message));
   for (const target of pages) {
-    if (variant.suffix === 'mobile' && !['home', 'chapter-memory-fundamentals'].includes(target.name)) continue;
+    if (variant.suffix === 'mobile' && !['home', 'chapter-memory-fundamentals', 'guide-ls'].includes(target.name)) continue;
+    if (variant.suffix === 'collapsed' && !['home', 'chapter-tcp-io-multiplexing'].includes(target.name)) continue;
     errors.length = 0;
     const response = await page.goto(base + target.path, { waitUntil: 'networkidle' });
     // Diagrams render on the client; give Mermaid and the fonts a moment.
     await page.waitForTimeout(2500);
-    const file = `${out}/${target.name}-${variant.suffix}.png`;
-    await page.screenshot({ path: file, fullPage: true });
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    const width = variant.viewport.width;
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    const slices = Math.min(MAX_SLICES, Math.ceil(height / SLICE));
+    for (let i = 0; i < slices; i++) {
+      const y = i * SLICE;
+      await page.screenshot({
+        path: `${out}/${target.name}-${variant.suffix}-${i}.png`,
+        fullPage: true,
+        clip: { x: 0, y, width, height: Math.min(SLICE, height - y) },
+      });
+    }
     const status = response?.status();
-    console.log(`${status} ${file}${errors.length ? `  page errors: ${errors.join(' | ')}` : ''}`);
+    const notes = [];
+    if (overflow > 0) notes.push(`page is ${overflow}px wider than the viewport`);
+    if (errors.length) notes.push(`page errors: ${errors.join(' | ')}`);
+    console.log(`${status} ${target.name}-${variant.suffix} (${slices} slices)${notes.length ? '  ' + notes.join('; ') : ''}`);
+    if (overflow > 0) failures++;
     if (status !== 200 || errors.length) failures++;
   }
   await context.close();
