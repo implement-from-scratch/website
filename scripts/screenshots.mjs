@@ -46,7 +46,7 @@ for (const variant of variants) {
   const errors = [];
   page.on('pageerror', (err) => errors.push(err.message));
   for (const target of pages) {
-    if (variant.suffix === 'mobile' && !['home', 'chapter-memory-fundamentals', 'guide-ls'].includes(target.name)) continue;
+    if (variant.suffix === 'mobile' && !['home', 'chapter-memory-fundamentals', 'guide-ls', 'roadmap'].includes(target.name)) continue;
     if (variant.suffix === 'collapsed' && !['home', 'chapter-tcp-io-multiplexing'].includes(target.name)) continue;
     errors.length = 0;
     const response = await page.goto(base + target.path, { waitUntil: 'networkidle' });
