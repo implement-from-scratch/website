@@ -127,6 +127,28 @@ for (const variant of variants) {
   );
   await page.screenshot({ path: `${out}/interaction-language-switch.png` });
 
+  // Full-text search: a word that appears only in chapter text.
+  await page.keyboard.press('Control+K');
+  await page.getByRole('dialog', { name: 'Search' }).locator('input').fill('copy_within');
+  await page.waitForSelector('[data-testid="search-snippet"]', { timeout: 15000 }).catch(() => {});
+  await page.screenshot({ path: `${out}/interaction-text-search.png` });
+  const snippets = await page.getByTestId('search-snippet').count();
+  await check(`search finds words inside chapter text (${snippets} hits)`, snippets > 0);
+  await page.keyboard.press('Escape');
+
+  // Edit link, sitemap, and social image.
+  await page.goto(base + '/kv-store-c/09_compaction', { waitUntil: 'networkidle' });
+  const edit = await page.getByTestId('edit-on-github').getAttribute('href');
+  await check('chapters link to their file on GitHub', edit === 'https://github.com/implement-from-scratch/kv-store-c/edit/main/docs/09_compaction.md');
+  const sitemap = await page.request.get(base + '/sitemap.xml');
+  const sitemapText = await sitemap.text();
+  await check('sitemap lists chapters', sitemap.ok() && sitemapText.includes('/kv-store-c/09_compaction'));
+  const og = await page.request.get(base + '/kv-store-c/opengraph-image');
+  await check('guides have a social image', og.ok() && (og.headers()['content-type'] ?? '').startsWith('image/png'));
+  const ogPng = await og.body();
+  const { writeFile } = await import('node:fs/promises');
+  await writeFile(`${out}/og-kv-store-c.png`, ogPng);
+
   // The roadmap: one node per original guide, and arrows drawn between them.
   await page.goto(base + '/roadmap', { waitUntil: 'networkidle' });
   const nodes = await page.getByTestId('roadmap-node').count();

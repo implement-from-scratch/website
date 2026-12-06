@@ -9,11 +9,12 @@ import '@fontsource-variable/jetbrains-mono';
 import './globals.css';
 import { ThemeProvider, themeInitScript } from '@/components/ThemeProvider';
 import AppShell from '@/components/AppShell';
-import { getGuides } from '@/lib/site';
+import { getGuides, siteUrl } from '@/lib/site';
 
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: {
     default: 'Implement From Scratch',
     template: '%s · Implement From Scratch',
