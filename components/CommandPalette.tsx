@@ -99,7 +99,7 @@ export default function CommandPalette({ guides, open, onClose }: CommandPalette
       .filter((hit) => !shown.has(hit.href))
       .map((hit) => ({
         title: hit.chapterTitle,
-        display: hit.chapterTitle,
+        display: `${hit.chapterTitle} · ${hit.guideTitle}${hit.language === 'C' ? '' : ` (${hit.language})`}`,
         subtitle: hit.snippet,
         href: hit.href,
         color: colorOf.get(hit.href.split('/')[1]) ?? 'var(--accent)',
