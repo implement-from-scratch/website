@@ -168,7 +168,7 @@ input:focus-visible {
 
 .field-frame:focus-within {
   border-color: var(--edge-strong);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 9%, transparent);
 }
 
 /* ------------------------------------------------------------------------

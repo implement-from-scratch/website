@@ -5,10 +5,13 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PILLARS } from '@/config/repos';
 import type { GuideSummary } from '@/lib/site';
-import { plainText } from '@/components/InlineText';
+import InlineText, { plainText } from '@/components/InlineText';
 
 interface Entry {
+  /** Plain text, searched by Fuse. */
   title: string;
+  /** May contain Markdown inline code; shown in the list. */
+  display: string;
   subtitle: string;
   href: string;
   color: string;
@@ -33,6 +36,7 @@ export default function CommandPalette({ guides, open, onClose }: CommandPalette
       guides.flatMap((guide) => [
         {
           title: plainText(guide.title),
+          display: guide.title,
           subtitle: `${PILLARS[guide.pillar].label} · ${guide.chapters.length} chapters`,
           href: `/${guide.name}`,
           color: PILLARS[guide.pillar].color,
@@ -40,6 +44,7 @@ export default function CommandPalette({ guides, open, onClose }: CommandPalette
         },
         ...guide.chapters.map((chapter) => ({
           title: plainText(chapter.title),
+          display: chapter.title,
           subtitle: `${plainText(guide.title)}${chapter.number ? ` · Chapter ${chapter.number}` : ''}`,
           href: `/${guide.name}/${chapter.slug}`,
           color: PILLARS[guide.pillar].color,
@@ -118,7 +123,9 @@ export default function CommandPalette({ guides, open, onClose }: CommandPalette
               >
                 <span className="swatch" style={{ background: entry.color }} aria-hidden="true" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14px] font-bold">{entry.title}</span>
+                  <span className="block truncate text-[14px] font-bold">
+                    <InlineText text={entry.display} />
+                  </span>
                   <span className="block truncate text-[12.5px] text-ink-3">{entry.subtitle}</span>
                 </span>
                 <span className="label label-plain">{entry.kind}</span>
