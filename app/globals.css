@@ -160,12 +160,24 @@ kbd {
   outline-offset: 2px;
 }
 
+/* Text fields show focus on their frame (.field-frame), not with an outline
+   drawn around the bare input inside it. */
+input:focus-visible {
+  outline: none;
+}
+
+.field-frame:focus-within {
+  border-color: var(--edge-strong);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
 /* ------------------------------------------------------------------------
    App layout. The sidebar can be folded on desktop; the class is set on
    <html> by the head script, so the saved state applies before first paint.
    ------------------------------------------------------------------------ */
 .app-sidebar,
-.topbar-tagline {
+.topbar-tagline,
+.sidebar-show {
   display: none;
 }
 
@@ -195,6 +207,10 @@ kbd {
 
   .sidebar-collapsed .topbar-wordmark {
     display: block;
+  }
+
+  .sidebar-collapsed .sidebar-show {
+    display: flex;
   }
 }
 

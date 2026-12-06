@@ -177,7 +177,7 @@ export default function HomePageClient({ guides }: HomePageClientProps) {
             <p className="label">All guides</p>
             <h2 className="mt-1 text-[30px] font-extrabold tracking-[-0.03em]">Pick a system to build</h2>
           </div>
-          <label className="ms-auto flex h-10 w-full items-center gap-2 rounded-md border border-edge bg-field px-3 shadow-sm sm:w-72">
+          <label className="field-frame ms-auto flex h-10 w-full items-center gap-2 rounded-md border border-edge bg-field px-3 shadow-sm sm:w-72">
             <svg className="size-4 text-ink-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden="true">
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-3.5-3.5" strokeLinecap="round" />

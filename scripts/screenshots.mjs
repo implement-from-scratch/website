@@ -73,6 +73,52 @@ for (const variant of variants) {
   await context.close();
 }
 
+// Interaction checks: the sidebar must hide and come back, and the mobile
+// drawer must open and close. Each step is screenshotted.
+{
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+  await context.addInitScript(() => {
+    localStorage.setItem('theme', 'light');
+    localStorage.setItem('sidebar', 'open');
+  });
+  const page = await context.newPage();
+  await page.goto(base + '/', { waitUntil: 'networkidle' });
+  const sidebar = page.locator('aside.app-sidebar');
+  const check = async (label, ok) => {
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}`);
+    if (!ok) failures++;
+  };
+  await check('sidebar visible at start', await sidebar.isVisible());
+  await check('no show button while the sidebar is open', !(await page.getByTestId('sidebar-show').isVisible()));
+  await page.getByTestId('sidebar-hide').click();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/interaction-sidebar-hidden.png` });
+  await check('sidebar hidden after clicking hide', !(await sidebar.isVisible()));
+  await check('show button visible after hiding', await page.getByTestId('sidebar-show').isVisible());
+  await page.reload({ waitUntil: 'networkidle' });
+  await check('hidden state survives a reload', !(await sidebar.isVisible()));
+  await page.getByTestId('sidebar-show').click();
+  await page.waitForTimeout(300);
+  await check('sidebar visible after clicking show', await sidebar.isVisible());
+  await page.keyboard.press('Control+K');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/interaction-search-open.png` });
+  await check('search opens with Ctrl+K', await page.getByRole('dialog', { name: 'Search' }).isVisible());
+  await context.close();
+
+  const mobile = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const m = await mobile.newPage();
+  await m.goto(base + '/', { waitUntil: 'networkidle' });
+  await m.getByRole('button', { name: 'Open navigation' }).click();
+  await m.waitForTimeout(300);
+  await m.screenshot({ path: `${out}/interaction-drawer-open.png` });
+  await check('mobile drawer opens', await m.getByTestId('drawer-close').isVisible());
+  await m.getByTestId('drawer-close').click();
+  await m.waitForTimeout(300);
+  await check('mobile drawer closes', !(await m.getByTestId('drawer-close').isVisible()));
+  await mobile.close();
+}
+
 await browser.close();
 if (failures) {
   console.error(`${failures} page(s) failed to load cleanly`);

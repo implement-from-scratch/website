@@ -73,7 +73,7 @@ export default function CommandPalette({ guides, open, onClose }: CommandPalette
   return (
     <div className="fixed inset-0 z-[100] flex items-start justify-center bg-black/40 px-4 pt-[12vh]" onClick={onClose}>
       <div
-        className="card w-full max-w-xl overflow-hidden"
+        className="card field-frame w-full max-w-xl overflow-hidden"
         role="dialog"
         aria-modal="true"
         aria-label="Search"
@@ -101,7 +101,7 @@ export default function CommandPalette({ guides, open, onClose }: CommandPalette
               if (e.key === 'Enter') go(results[selected]);
             }}
             placeholder="Search guides and chapters"
-            className="h-14 flex-1 bg-transparent text-[15px] font-semibold outline-none placeholder:text-ink-4"
+            className="h-14 flex-1 bg-transparent text-[15px] font-semibold outline-none placeholder:text-ink-4 focus-visible:outline-none"
             aria-label="Search guides and chapters"
           />
           <kbd className="kbd">Esc</kbd>

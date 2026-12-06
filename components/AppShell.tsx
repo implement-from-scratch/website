@@ -45,7 +45,17 @@ function NavLink({ href, active, children }: { href: string; active: boolean; ch
   );
 }
 
-function Sidebar({ guides, onSearch, onNavigate }: { guides: GuideSummary[]; onSearch: () => void; onNavigate: () => void }) {
+interface SidebarProps {
+  guides: GuideSummary[];
+  onSearch: () => void;
+  onNavigate: () => void;
+  /** Hides the sidebar (desktop) or closes the drawer (mobile). */
+  onClose: () => void;
+  closeLabel: string;
+  closeTestId: string;
+}
+
+function Sidebar({ guides, onSearch, onNavigate, onClose, closeLabel, closeTestId }: SidebarProps) {
   const pathname = usePathname();
   const byPillar = (Object.keys(PILLARS) as Pillar[])
     .map((pillar) => ({ pillar, guides: guides.filter((g) => g.pillar === pillar) }))
@@ -53,8 +63,22 @@ function Sidebar({ guides, onSearch, onNavigate }: { guides: GuideSummary[]; onS
 
   return (
     <div className="flex h-full flex-col" onClick={(e) => (e.target as HTMLElement).closest('a') && onNavigate()}>
-      <div className="px-4 pb-3 pt-5">
+      <div className="flex items-start justify-between gap-2 px-4 pb-3 pt-5">
         <Wordmark />
+        <button
+          type="button"
+          onClick={onClose}
+          data-testid={closeTestId}
+          className="flex size-8 shrink-0 items-center justify-center rounded-md text-ink-3 transition-colors hover:bg-[var(--hover)] hover:text-ink"
+          aria-label={closeLabel}
+          title={closeLabel}
+        >
+          <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.1} aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2.5" />
+            <path d="M9 4v16" />
+            <path d="m15 10-2 2 2 2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
       </div>
       <div className="px-3 pb-3">
         <button
@@ -147,18 +171,11 @@ export default function AppShell({ guides, children }: AppShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   // Desktop only: the sidebar can be folded away to give the page more room.
-  const [collapsed, setCollapsed] = useState(false);
-
-  // The <head> script applies the saved choice as a class before first paint;
-  // the layout reads that class (globals.css), so there is no flash.
-  useEffect(() => {
-    setCollapsed(document.documentElement.classList.contains('sidebar-collapsed'));
-  }, []);
-
+  // The <head> script applies the saved choice as a class before first paint,
+  // and the layout reads that class (globals.css), so there is no flash.
   const toggleSidebar = useCallback(() => {
     const next = !document.documentElement.classList.contains('sidebar-collapsed');
     document.documentElement.classList.toggle('sidebar-collapsed', next);
-    setCollapsed(next);
     try {
       localStorage.setItem('sidebar', next ? 'collapsed' : 'open');
     } catch {
@@ -196,7 +213,14 @@ export default function AppShell({ guides, children }: AppShellProps) {
 
       {/* Desktop sidebar */}
       <aside className="app-sidebar sticky top-0 h-screen border-r border-edge bg-paper-2">
-        <Sidebar guides={guides} onSearch={() => setSearchOpen(true)} onNavigate={() => undefined} />
+        <Sidebar
+          guides={guides}
+          onSearch={() => setSearchOpen(true)}
+          onNavigate={() => undefined}
+          onClose={toggleSidebar}
+          closeLabel="Hide sidebar (Ctrl+\\)"
+          closeTestId="sidebar-hide"
+        />
       </aside>
 
       {/* Mobile drawer */}
@@ -211,6 +235,9 @@ export default function AppShell({ guides, children }: AppShellProps) {
                 setSearchOpen(true);
               }}
               onNavigate={() => setDrawerOpen(false)}
+              onClose={() => setDrawerOpen(false)}
+              closeLabel="Close navigation"
+              closeTestId="drawer-close"
             />
           </aside>
         </div>
@@ -228,18 +255,19 @@ export default function AppShell({ guides, children }: AppShellProps) {
               <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
             </svg>
           </button>
+          {/* Only while the sidebar is hidden (desktop): the way back. */}
           <button
             type="button"
             onClick={toggleSidebar}
-            className="hidden size-9 items-center justify-center rounded-md border border-edge bg-surface shadow-sm transition-transform hover:-translate-y-px lg:flex"
-            aria-label={collapsed ? 'Show sidebar' : 'Hide sidebar'}
-            aria-pressed={!collapsed}
-            title={collapsed ? 'Show sidebar (Ctrl+\\)' : 'Hide sidebar (Ctrl+\\)'}
+            data-testid="sidebar-show"
+            className="sidebar-show size-9 items-center justify-center rounded-md border border-edge bg-surface shadow-sm transition-transform hover:-translate-y-px"
+            aria-label="Show sidebar (Ctrl+\\)"
+            title="Show sidebar (Ctrl+\\)"
           >
             <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.1} aria-hidden="true">
               <rect x="3" y="4" width="18" height="16" rx="2.5" />
               <path d="M9 4v16" />
-              {collapsed ? <path d="m13 10 2 2-2 2" strokeLinecap="round" strokeLinejoin="round" /> : <path d="m15 10-2 2 2 2" strokeLinecap="round" strokeLinejoin="round" />}
+              <path d="m13 10 2 2-2 2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
           <div className="topbar-wordmark">
