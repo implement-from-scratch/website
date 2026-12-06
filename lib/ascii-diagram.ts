@@ -218,8 +218,9 @@ export function parseAsciiDiagram(source: string): ParsedDiagram {
       const isLine = bars >= 2 || (bars >= 1 && (arrowStart || arrowEnd || used[r - 1]?.[c] || used[last + 1]?.[c]));
       if (isLine) {
         for (let k = r; k <= last; k++) consumed[k][c] = true;
-        const touchesTop = used[r - 1]?.[c] ?? false;
-        const touchesBottom = used[last + 1]?.[c] ?? false;
+        // Touch a box border or another line directly above or below.
+        const touchesTop = consumed[r - 1]?.[c] ?? false;
+        const touchesBottom = consumed[last + 1]?.[c] ?? false;
         lines.push({
           r0: touchesTop ? r - 0.5 : r,
           c0: c,
