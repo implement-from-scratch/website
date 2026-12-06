@@ -52,6 +52,11 @@ export const GUIDES: GuideConfig[] = [
     pillar: 'networking',
     summary: 'HTTP/1.1 on that event loop: parsing, safe paths, `sendfile`.',
   },
+  {
+    name: 'kv-store-c',
+    pillar: 'data',
+    summary: 'A Redis-protocol store: hash table, append-only log, crash recovery.',
+  },
 ];
 
 export const repos = GUIDES.map((guide) => guide.name);
