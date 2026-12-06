@@ -6,7 +6,7 @@
 # Development server (with hot reload)
 npm run dev
 
-# Production build (suppresses known Next.js/ESLint circular structure warnings)
+# Production build
 npm run build
 
 # Clean production build (full output)

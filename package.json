@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "bash -o pipefail -c \"next build 2>&1 | grep -v -e 'Converting circular structure to JSON' -e 'property.*closes the circle'\"",
+    "build": "next build",
     "build:clean": "next build",
     "start": "next start",
     "lint": "next lint",
