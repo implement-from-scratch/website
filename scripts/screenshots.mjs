@@ -77,9 +77,13 @@ for (const variant of variants) {
 // drawer must open and close. Each step is screenshotted.
 {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+  // Only on the first load: a reload must see what the page saved itself.
   await context.addInitScript(() => {
-    localStorage.setItem('theme', 'light');
-    localStorage.setItem('sidebar', 'open');
+    if (!sessionStorage.getItem('seeded')) {
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('theme', 'light');
+      localStorage.setItem('sidebar', 'open');
+    }
   });
   const page = await context.newPage();
   await page.goto(base + '/', { waitUntil: 'networkidle' });
