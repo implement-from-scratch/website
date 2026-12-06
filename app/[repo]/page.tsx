@@ -104,7 +104,7 @@ export default async function GuidePage({ params }: PageProps) {
           {parts.map((part) => (
             <div key={part.title}>
               <h3 className="mb-3 text-[15px] font-extrabold text-ink-2">{part.title}</h3>
-              <ol className="grid gap-3 md:grid-cols-2">
+              <ol className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
                 {part.chapters.map((chapter) => (
                   <li key={chapter.slug}>
                     <Link

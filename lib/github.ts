@@ -624,31 +624,19 @@ async function getChapterDescription(repoName: string, chapterPath: string): Pro
       }
     }
 
-    // Look for first heading
-    for (let i = startIndex; i < Math.min(startIndex + 10, lines.length); i++) {
-      const line = lines[i].trim();
-      if (line.startsWith('#') && line.length > 1) {
-        const heading = line.replace(/^#+\s+/, '').trim();
-        if (heading.length > 0 && heading.length < 100) {
-          return heading;
-        }
-      }
-    }
-
-    // Look for first paragraph
+    // The first sentence of the first paragraph. (The heading is the title,
+    // which the page already shows.)
     for (let i = startIndex; i < lines.length; i++) {
       const line = lines[i].trim();
-      if (line.length > 0 && !line.startsWith('#') && !line.startsWith('```') && !line.startsWith('[')) {
-        const paragraph = line
-          .replace(/\[([^\]]+)\]\([^\)]+\)/g, '$1') // Remove markdown links
-          .replace(/\*\*([^*]+)\*\*/g, '$1') // Remove bold
-          .replace(/\*([^*]+)\*/g, '$1') // Remove italic
-          .trim();
-        
-        if (paragraph.length > 20 && paragraph.length < 150) {
-          return paragraph;
-        }
-      }
+      if (/^(#|```|\[|[-*+>|]|\d+\.|<)/.test(line)) continue;
+      const paragraph = line
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // links
+        .replace(/\*\*([^*]+)\*\*/g, '$1') // bold
+        .replace(/\*([^*]+)\*/g, '$1') // italic
+        .trim();
+      if (paragraph.length < 20) continue;
+      const sentence = paragraph.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? paragraph;
+      return sentence.length > 160 ? `${sentence.slice(0, 157).trimEnd()}...` : sentence;
     }
 
     return null;

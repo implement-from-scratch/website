@@ -302,6 +302,13 @@ kbd {
     color: #10141b;
   }
 
+  .btn-accent .inline-code,
+  .btn-primary .inline-code {
+    border-color: color-mix(in srgb, currentColor 35%, transparent);
+    background: color-mix(in srgb, currentColor 14%, transparent);
+    color: inherit;
+  }
+
   .btn-secondary {
     background: var(--surface);
     color: var(--ink);
@@ -569,16 +576,11 @@ kbd {
   height: auto;
 }
 
-/* Same handwriting as the ASCII diagrams, whatever Mermaid picked. */
+/* Same handwriting as the ASCII diagrams. Only the family: Mermaid sized the
+   boxes for its own font size, so changing the size would clip the labels. */
 .mermaid-hand text,
-.mermaid-hand foreignObject div,
-.mermaid-hand foreignObject span,
-.mermaid-hand foreignObject p {
-  font-family: 'Virgil', 'Comic Sans MS', cursive !important;
-  font-size: 16px !important;
-  font-variant: normal !important;
-  text-transform: none !important;
-  line-height: 1.3 !important;
+.mermaid-hand tspan {
+  font-family: 'Virgil', 'Comic Sans MS', cursive;
 }
 
 /* ------------------------------------------------------------------------

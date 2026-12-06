@@ -77,7 +77,7 @@ export default function HomePageClient({ guides }: HomePageClientProps) {
   return (
     <div className="mx-auto max-w-6xl">
       {/* Hero */}
-      <section className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10">
+      <section className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10">
         <div className="flex flex-col justify-center">
           <p className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-edge bg-surface px-2.5 py-0.5 text-[12px] font-semibold text-ink-2">
@@ -118,7 +118,7 @@ export default function HomePageClient({ guides }: HomePageClientProps) {
               drawn from the ASCII in the docs
             </span>
           </div>
-          <div className="flex flex-1 items-center justify-center px-2 [&_.card]:border-0 [&_.card]:bg-transparent [&_.card]:shadow-none [&_figure]:my-2">
+          <div className="flex flex-1 items-center justify-center px-3 py-6 [&_.card]:border-0 [&_.card]:bg-transparent [&_.card]:p-0 [&_.card]:shadow-none [&_figure]:my-0 [&_figure]:w-full">
             <HandDrawnDiagram source={HOW_IT_WORKS} minWidth={0} />
           </div>
           <div className="grid grid-cols-3 gap-px border-t border-edge bg-[var(--edge)]">
@@ -144,7 +144,7 @@ export default function HomePageClient({ guides }: HomePageClientProps) {
           Each guide stands on its own, but this order introduces one new idea at a time: files, then processes, then
           memory, then the network.
         </p>
-        <ol className="mt-6 grid gap-3 md:grid-cols-2">
+        <ol className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
           {guides.map((guide, index) => (
             <li key={guide.name}>
               <Link
@@ -208,7 +208,7 @@ export default function HomePageClient({ guides }: HomePageClientProps) {
             </button>
           ))}
         </div>
-        <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {visible.map((guide) => (
             <GuideCard key={guide.name} guide={guide} index={guides.indexOf(guide)} />
           ))}

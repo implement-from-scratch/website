@@ -243,7 +243,7 @@ export default function AppShell({ guides, children }: AppShellProps) {
             </svg>
           </button>
           <div className="topbar-wordmark">
-            <Link href="/" className="font-display text-[16px] font-bold tracking-[-0.02em]">
+            <Link href="/" className="whitespace-nowrap font-display text-[15px] font-bold tracking-[-0.02em] sm:text-[16px]">
               implement <span className="text-ink-3">from scratch</span>
             </Link>
           </div>

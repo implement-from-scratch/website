@@ -69,17 +69,23 @@ export default function MermaidDiagram({ code }: { code: string }) {
   useLayoutEffect(() => {
     const root = containerRef.current;
     if (!root || !svg) return;
+    const palette = PALETTES[theme];
+    const fills = new Set(
+      [palette.primaryColor, palette.secondaryColor, palette.tertiaryColor, palette.mainBkg].map((c) => c.toLowerCase())
+    );
+    const strokeOf = (el: SVGPathElement) =>
+      (el.getAttribute('stroke') || el.style.stroke || '').toLowerCase().replace(/\s/g, '');
     root.querySelectorAll<SVGGElement>('.node').forEach((node) => {
       const paths = Array.from(node.querySelectorAll<SVGPathElement>('path'));
-      if (paths.length < 2) return;
-      const hatch = paths[0];
-      const color = hatch.getAttribute('stroke');
-      const outline = paths[paths.length - 1];
-      if (!color || color === 'none' || hatch.getAttribute('fill') !== 'none') return;
-      hatch.style.display = 'none';
+      // Hatch strokes are drawn in the fill color; the outline in the border color.
+      const hatches = paths.filter((p) => fills.has(strokeOf(p)));
+      const outline = paths.find((p) => !fills.has(strokeOf(p)));
+      if (hatches.length === 0 || !outline) return;
+      const color = strokeOf(hatches[0]);
+      hatches.forEach((p) => (p.style.display = 'none'));
       outline.style.fill = color;
     });
-  }, [svg]);
+  }, [svg, theme]);
 
   useEffect(() => {
     let cancelled = false;
@@ -95,6 +101,9 @@ export default function MermaidDiagram({ code }: { code: string }) {
           fontFamily: 'Virgil, "Comic Sans MS", cursive',
           themeVariables: { ...PALETTES[theme], fontFamily: 'Virgil, "Comic Sans MS", cursive', fontSize: '16px' },
           securityLevel: 'strict',
+          // SVG text, so Mermaid measures labels in the same font it draws them.
+          flowchart: { htmlLabels: false },
+          htmlLabels: false,
         });
         const { svg: rendered } = await mermaid.render(`mermaid-${++renderCount}`, code);
         if (!cancelled) {
