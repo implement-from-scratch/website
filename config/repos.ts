@@ -43,6 +43,11 @@ export const GUIDES: GuideConfig[] = [
     summary: 'Where `malloc` gets memory, and how it hands it out.',
   },
   {
+    name: 'slab-allocator-c',
+    pillar: 'foundations',
+    summary: 'Object caches as kernels build them: slabs, constructors, coloring.',
+  },
+  {
     name: 'tcp-server-c',
     pillar: 'networking',
     summary: 'Sockets and a non-blocking `epoll` event loop.',
