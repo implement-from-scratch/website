@@ -32,9 +32,8 @@ export default async function RoadmapPage() {
           How the guides fit together
         </h1>
         <p className="mt-3 max-w-3xl text-[16.5px] leading-relaxed text-ink-2">
-          An arrow means the guide on the left introduces ideas the one on the right uses: system calls and file
-          descriptors before processes, an event loop before the servers built on it. Start anywhere in the first
-          column.
+          Each guide uses ideas from the guides that lead to it: system calls and file descriptors before processes,
+          an event loop before the servers built on it. Start with the first step and follow the arrows.
         </p>
       </header>
 

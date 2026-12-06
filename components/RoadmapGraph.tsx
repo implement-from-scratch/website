@@ -16,6 +16,8 @@ const ROW_H = 132;
 const NODE_W = 214;
 const NODE_H = 96;
 const PAD = 20;
+/** Room above the nodes for the step labels. */
+const TOP = 34;
 
 /**
  * The roadmap as a hand-drawn graph: guides are real links, positioned over
@@ -25,7 +27,7 @@ const PAD = 20;
  */
 export default function RoadmapGraph({ roadmap }: Props) {
   const width = PAD * 2 + Math.max(0, roadmap.levels - 1) * COL_W + NODE_W;
-  const height = PAD * 2 + Math.max(0, roadmap.maxRows - 1) * ROW_H + NODE_H;
+  const height = TOP + PAD * 2 + Math.max(0, roadmap.maxRows - 1) * ROW_H + NODE_H;
 
   // Each column is centered vertically.
   const columnRows = new Map<number, number>();
@@ -33,7 +35,7 @@ export default function RoadmapGraph({ roadmap }: Props) {
   const position = new Map(
     roadmap.nodes.map((n) => {
       const offset = ((roadmap.maxRows - (columnRows.get(n.level) ?? 1)) * ROW_H) / 2;
-      return [n.guide.name, { x: PAD + n.level * COL_W, y: PAD + offset + n.row * ROW_H }];
+      return [n.guide.name, { x: PAD + n.level * COL_W, y: TOP + PAD + offset + n.row * ROW_H }];
     })
   );
 
@@ -76,6 +78,16 @@ export default function RoadmapGraph({ roadmap }: Props) {
             <path key={i} d={d} fill="none" stroke="currentColor" strokeLinecap="round" />
           ))}
         </svg>
+        {Array.from({ length: roadmap.levels }, (_, level) => (
+          <span
+            key={level}
+            className="label absolute"
+            style={{ left: PAD + level * COL_W + 2, top: PAD - 2 }}
+            aria-hidden="true"
+          >
+            Step {level + 1}
+          </span>
+        ))}
         {roadmap.nodes.map(({ guide }) => {
           const p = position.get(guide.name)!;
           const color = PILLARS[guide.pillar].color;
