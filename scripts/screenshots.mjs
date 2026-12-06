@@ -13,6 +13,7 @@ const pages = [
   { name: 'chapter-memory-fundamentals', path: '/memory-allocator-c/01_memory_fundamentals' },
   { name: 'chapter-shell-process-model', path: '/shell-c/process_model' },
   { name: 'chapter-tcp-io-multiplexing', path: '/tcp-server-c/04_io_multiplexing' },
+  { name: 'guide-tcp-server-rust', path: '/tcp-server-rust' },
 ];
 
 const variants = [
@@ -108,6 +109,22 @@ for (const variant of variants) {
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${out}/interaction-search-open.png` });
   await check('search opens with Ctrl+K', await page.getByRole('dialog', { name: 'Search' }).isVisible());
+  await page.keyboard.press('Escape');
+
+  // Language versions: the C guide links to its Rust port and back.
+  await page.goto(base + '/tcp-server-c', { waitUntil: 'networkidle' });
+  const languages = page.getByTestId('language-switch');
+  await check('the C guide shows a language switch', await languages.isVisible());
+  await languages.getByRole('link', { name: 'Rust' }).click();
+  await page.waitForURL('**/tcp-server-rust');
+  await check('the Rust link opens the Rust guide', new URL(page.url()).pathname === '/tcp-server-rust');
+  const current = page.getByTestId('language-switch').locator('[aria-current="page"]');
+  await check('Rust is marked as the current language', (await current.textContent())?.trim() === 'Rust');
+  await check(
+    'the sidebar keeps the TCP guide highlighted on the Rust port',
+    (await page.locator('aside.app-sidebar a[href="/tcp-server-c"].shadow-sm').count()) === 1
+  );
+  await page.screenshot({ path: `${out}/interaction-language-switch.png` });
   await context.close();
 
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 } });

@@ -57,8 +57,10 @@ interface SidebarProps {
 
 function Sidebar({ guides, onSearch, onNavigate, onClose, closeLabel, closeTestId }: SidebarProps) {
   const pathname = usePathname();
+  // Ports to other languages are reached from their original's pages, so
+  // the sidebar lists originals only.
   const byPillar = (Object.keys(PILLARS) as Pillar[])
-    .map((pillar) => ({ pillar, guides: guides.filter((g) => g.pillar === pillar) }))
+    .map((pillar) => ({ pillar, guides: guides.filter((g) => g.pillar === pillar && !g.variantOf) }))
     .filter((group) => group.guides.length > 0);
 
   return (
@@ -117,7 +119,9 @@ function Sidebar({ guides, onSearch, onNavigate, onClose, closeLabel, closeTestI
           <div key={pillar}>
             <p className="label mb-1.5 mt-5 px-2">{PILLARS[pillar].label}</p>
             {group.map((guide) => {
-              const active = pathname === `/${guide.name}` || pathname.startsWith(`/${guide.name}/`);
+              const active = guide.variants.some(
+                (v) => pathname === `/${v.name}` || pathname.startsWith(`/${v.name}/`)
+              );
               return (
                 <Link
                   key={guide.name}

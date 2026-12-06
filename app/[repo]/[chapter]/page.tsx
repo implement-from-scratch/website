@@ -7,6 +7,7 @@ import { PILLARS } from '@/config/repos';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import ChapterTOC from '@/components/ChapterTOC';
 import InlineText, { plainText } from '@/components/InlineText';
+import LanguageSwitch from '@/components/LanguageSwitch';
 
 export const revalidate = 3600;
 
@@ -67,6 +68,11 @@ export default async function ChapterPage({ params }: PageProps): Promise<React.
             <span className="label">
               Chapter {index + 1} of {guide.chapters.length} · {minutes} min read
             </span>
+            {guide.variants.length > 1 && (
+              <span className="ms-auto">
+                <LanguageSwitch guide={guide} />
+              </span>
+            )}
           </div>
           <h1 className="mt-4 text-[34px] font-extrabold leading-[1.05] tracking-[-0.04em] sm:text-[44px]"><InlineText text={chapter.title} /></h1>
           <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Progress through the guide">

@@ -1,10 +1,15 @@
 import { getChapters, getFileContent, getRepositoriesWithDocs } from '@/lib/github';
-import { getGuideConfig, Pillar } from '@/config/repos';
+import { getGuideConfig, Language, Pillar } from '@/config/repos';
 
 export interface ChapterSummary {
   slug: string;
   number: string;
   title: string;
+}
+
+export interface GuideVariant {
+  name: string;
+  language: Language;
 }
 
 export interface GuideSummary {
@@ -13,6 +18,11 @@ export interface GuideSummary {
   description: string;
   pillar: Pillar;
   summary: string;
+  language: Language;
+  /** The guide this one is a port of, or null for an original guide. */
+  variantOf: string | null;
+  /** Every language version of this guide, the original first (itself included). */
+  variants: GuideVariant[];
   chapters: ChapterSummary[];
 }
 
@@ -50,7 +60,7 @@ export function chapterNumber(fileName: string): string {
  */
 export async function getGuides(): Promise<GuideSummary[]> {
   const repos = await getRepositoriesWithDocs();
-  return Promise.all(
+  const guides: GuideSummary[] = await Promise.all(
     repos.map(async (repo) => {
       const config = getGuideConfig(repo.name);
       const chapters = await getChapters(repo.name);
@@ -60,6 +70,9 @@ export async function getGuides(): Promise<GuideSummary[]> {
         description: repo.readmeDescription || repo.description || '',
         pillar: config?.pillar ?? 'foundations',
         summary: config?.summary ?? '',
+        language: config?.language ?? 'C',
+        variantOf: config?.variantOf ?? null,
+        variants: [],
         chapters: await Promise.all(
           chapters.map(async (chapter) => ({
             slug: chapter.slug,
@@ -72,4 +85,24 @@ export async function getGuides(): Promise<GuideSummary[]> {
       };
     })
   );
+
+  // Link each guide to its other language versions. A port whose original
+  // is not published is treated as an original.
+  const names = new Set(guides.map((g) => g.name));
+  for (const guide of guides) {
+    if (guide.variantOf && !names.has(guide.variantOf)) guide.variantOf = null;
+  }
+  for (const guide of guides) {
+    const root = guide.variantOf ?? guide.name;
+    guide.variants = guides
+      .filter((g) => g.name === root || g.variantOf === root)
+      .sort((a, b) => (a.variantOf ? 1 : 0) - (b.variantOf ? 1 : 0))
+      .map((g) => ({ name: g.name, language: g.language }));
+  }
+  return guides;
+}
+
+/** Original guides only: the ones the home page and sidebar list. */
+export function primaryGuides(guides: GuideSummary[]): GuideSummary[] {
+  return guides.filter((g) => !g.variantOf);
 }

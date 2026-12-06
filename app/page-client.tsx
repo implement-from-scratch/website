@@ -42,7 +42,7 @@ function GuideCard({ guide, index }: { guide: GuideSummary; index: number }) {
         </h3>
         <p className="mt-2 line-clamp-3 text-[14.5px] leading-relaxed text-ink-2"><InlineText text={guide.description || guide.summary} /></p>
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
-          <span className="chip">C</span>
+          <span className="chip">{guide.variants.map((v) => v.language).join(' · ')}</span>
           <span className="chip">{guide.chapters.length} chapters</span>
           {first && (
             <span className="ms-auto text-[13px] font-extrabold transition-transform group-hover:translate-x-0.5">

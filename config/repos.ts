@@ -4,13 +4,24 @@
  * A repository appears only if it is listed here and has a docs/ folder.
  * `pillar` groups guides by topic and picks their accent color.
  * `summary` is one short line shown in the learning path.
+ * `variantOf` marks a port of another guide into a different language.
  */
 export type Pillar = 'foundations' | 'networking' | 'data' | 'tooling';
+
+export type Language = 'C' | 'Rust';
 
 export interface GuideConfig {
   name: string;
   pillar: Pillar;
   summary: string;
+  /** The implementation language; C when not given. */
+  language?: Language;
+  /**
+   * Set on a port of another guide (for example the Rust version of a C
+   * guide). A port is not listed on its own: it appears as a language
+   * choice on the original guide's pages.
+   */
+  variantOf?: string;
 }
 
 export interface PillarInfo {
@@ -56,6 +67,13 @@ export const GUIDES: GuideConfig[] = [
     name: 'http-server-c',
     pillar: 'networking',
     summary: 'HTTP/1.1 on that event loop: parsing, safe paths, `sendfile`.',
+  },
+  {
+    name: 'tcp-server-rust',
+    pillar: 'networking',
+    summary: 'The same echo server in Rust: epoll through FFI, ownership instead of free.',
+    language: 'Rust',
+    variantOf: 'tcp-server-c',
   },
   {
     name: 'kv-store-c',
