@@ -114,6 +114,15 @@ function Sidebar({ guides, onSearch, onNavigate, onClose, closeLabel, closeTestI
           </svg>
           Learning path
         </NavLink>
+        <NavLink href="/roadmap" active={pathname === '/roadmap'}>
+          <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden="true">
+            <rect x="3" y="4" width="6" height="5" rx="1.2" />
+            <rect x="15" y="4" width="6" height="5" rx="1.2" />
+            <rect x="9" y="15" width="6" height="5" rx="1.2" />
+            <path d="M6 9v2.5a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5V9M12 13v2" strokeLinecap="round" />
+          </svg>
+          Roadmap
+        </NavLink>
 
         {byPillar.map(({ pillar, guides: group }) => (
           <div key={pillar}>

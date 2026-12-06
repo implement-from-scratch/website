@@ -14,6 +14,7 @@ const pages = [
   { name: 'chapter-shell-process-model', path: '/shell-c/process_model' },
   { name: 'chapter-tcp-io-multiplexing', path: '/tcp-server-c/04_io_multiplexing' },
   { name: 'guide-tcp-server-rust', path: '/tcp-server-rust' },
+  { name: 'roadmap', path: '/roadmap' },
 ];
 
 const variants = [
@@ -125,6 +126,14 @@ for (const variant of variants) {
     (await page.locator('aside.app-sidebar a[href="/tcp-server-c"].shadow-sm').count()) === 1
   );
   await page.screenshot({ path: `${out}/interaction-language-switch.png` });
+
+  // The roadmap: one node per original guide, and arrows drawn between them.
+  await page.goto(base + '/roadmap', { waitUntil: 'networkidle' });
+  const nodes = await page.getByTestId('roadmap-node').count();
+  await check(`the roadmap shows the guides (${nodes} nodes)`, nodes >= 8);
+  await check('the roadmap has no node for the Rust port', (await page.locator('[data-testid="roadmap-node"][href="/tcp-server-rust"]').count()) === 0);
+  const arrows = await page.locator('[data-testid="roadmap-graph"] svg path').count();
+  await check(`the roadmap draws its arrows (${arrows} paths)`, arrows > 0);
   await context.close();
 
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 } });

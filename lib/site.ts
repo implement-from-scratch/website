@@ -23,6 +23,8 @@ export interface GuideSummary {
   variantOf: string | null;
   /** Every language version of this guide, the original first (itself included). */
   variants: GuideVariant[];
+  /** Guides to read first (names), from the config. */
+  after: string[];
   chapters: ChapterSummary[];
 }
 
@@ -73,6 +75,7 @@ export async function getGuides(): Promise<GuideSummary[]> {
         language: config?.language ?? 'C',
         variantOf: config?.variantOf ?? null,
         variants: [],
+        after: config?.after ?? [],
         chapters: await Promise.all(
           chapters.map(async (chapter) => ({
             slug: chapter.slug,

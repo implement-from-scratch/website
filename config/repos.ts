@@ -4,6 +4,7 @@
  * A repository appears only if it is listed here and has a docs/ folder.
  * `pillar` groups guides by topic and picks their accent color.
  * `summary` is one short line shown in the learning path.
+ * `after` lists the guides to read first (the roadmap's arrows).
  * `variantOf` marks a port of another guide into a different language.
  */
 export type Pillar = 'foundations' | 'networking' | 'data' | 'tooling';
@@ -14,6 +15,8 @@ export interface GuideConfig {
   name: string;
   pillar: Pillar;
   summary: string;
+  /** Guides worth reading first; the roadmap draws an arrow from each. */
+  after?: string[];
   /** The implementation language; C when not given. */
   language?: Language;
   /**
@@ -45,26 +48,31 @@ export const GUIDES: GuideConfig[] = [
   },
   {
     name: 'shell-c',
+    after: ['ls-c'],
     pillar: 'foundations',
     summary: 'Processes, file descriptors, pipes, and signals.',
   },
   {
     name: 'memory-allocator-c',
+    after: ['ls-c'],
     pillar: 'foundations',
     summary: 'Where `malloc` gets memory, and how it hands it out.',
   },
   {
     name: 'slab-allocator-c',
+    after: ['memory-allocator-c'],
     pillar: 'foundations',
     summary: 'Object caches as kernels build them: slabs, constructors, coloring.',
   },
   {
     name: 'tcp-server-c',
+    after: ['shell-c'],
     pillar: 'networking',
     summary: 'Sockets and a non-blocking `epoll` event loop.',
   },
   {
     name: 'http-server-c',
+    after: ['tcp-server-c'],
     pillar: 'networking',
     summary: 'HTTP/1.1 on that event loop: parsing, safe paths, `sendfile`.',
   },
@@ -77,11 +85,13 @@ export const GUIDES: GuideConfig[] = [
   },
   {
     name: 'kv-store-c',
+    after: ['tcp-server-c'],
     pillar: 'data',
     summary: 'A Redis-protocol store: hash table, append-only log, crash recovery.',
   },
   {
     name: 'bytecode-vm-c',
+    after: ['memory-allocator-c'],
     pillar: 'tooling',
     summary: 'A small language: lexer, Pratt parser, bytecode compiler, stack VM.',
   },

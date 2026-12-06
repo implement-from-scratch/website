@@ -142,7 +142,11 @@ export default function HomePageClient({ guides }: HomePageClientProps) {
         <h2 className="mt-1 text-[30px] font-extrabold tracking-[-0.03em]">Read them in this order</h2>
         <p className="mt-1 max-w-2xl text-[15px] text-ink-3">
           Each guide stands on its own, but this order introduces one new idea at a time: files, then processes, then
-          memory, then the network.
+          memory, then the network. The{' '}
+          <Link href="/roadmap" className="font-bold text-ink underline decoration-2 underline-offset-2">
+            roadmap
+          </Link>{' '}
+          shows which guides build on which.
         </p>
         <ol className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
           {guides.map((guide, index) => (
