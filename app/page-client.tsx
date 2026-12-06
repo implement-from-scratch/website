@@ -42,7 +42,7 @@ function GuideCard({ guide, index }: { guide: GuideSummary; index: number }) {
         </h3>
         <p className="mt-2 line-clamp-3 text-[14.5px] leading-relaxed text-ink-2"><InlineText text={guide.description || guide.summary} /></p>
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
-          <span className="chip">C</span>
+          <span className="chip">{guide.variants.map((v) => v.language).join(' · ')}</span>
           <span className="chip">{guide.chapters.length} chapters</span>
           {first && (
             <span className="ms-auto text-[13px] font-extrabold transition-transform group-hover:translate-x-0.5">
@@ -142,7 +142,11 @@ export default function HomePageClient({ guides }: HomePageClientProps) {
         <h2 className="mt-1 text-[30px] font-extrabold tracking-[-0.03em]">Read them in this order</h2>
         <p className="mt-1 max-w-2xl text-[15px] text-ink-3">
           Each guide stands on its own, but this order introduces one new idea at a time: files, then processes, then
-          memory, then the network.
+          memory, then the network. The{' '}
+          <Link href="/roadmap" className="font-bold text-ink underline decoration-2 underline-offset-2">
+            roadmap
+          </Link>{' '}
+          shows which guides build on which.
         </p>
         <ol className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
           {guides.map((guide, index) => (

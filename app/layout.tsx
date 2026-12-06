@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     template: '%s · Implement From Scratch',
   },
   description:
-    'Open-source guides that rebuild systems software from scratch: memory allocators, shells, TCP servers, and Unix tools, written in C and tested in CI.',
+    'Open-source guides that rebuild systems software from scratch: memory allocators, shells, TCP servers, and Unix tools, written in C and Rust and tested in CI.',
   keywords: ['systems programming', 'from scratch', 'C', 'memory allocator', 'shell', 'tcp server', 'tutorial'],
   authors: [{ name: 'Implement From Scratch' }],
   openGraph: {

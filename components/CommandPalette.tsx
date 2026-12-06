@@ -37,7 +37,7 @@ export default function CommandPalette({ guides, open, onClose }: CommandPalette
         {
           title: plainText(guide.title),
           display: guide.title,
-          subtitle: `${PILLARS[guide.pillar].label} · ${guide.chapters.length} chapters`,
+          subtitle: `${PILLARS[guide.pillar].label} · ${guide.language} · ${guide.chapters.length} chapters`,
           href: `/${guide.name}`,
           color: PILLARS[guide.pillar].color,
           kind: 'guide' as const,
@@ -45,7 +45,7 @@ export default function CommandPalette({ guides, open, onClose }: CommandPalette
         ...guide.chapters.map((chapter) => ({
           title: plainText(chapter.title),
           display: chapter.title,
-          subtitle: `${plainText(guide.title)}${chapter.number ? ` · Chapter ${chapter.number}` : ''}`,
+          subtitle: `${plainText(guide.title)}${guide.variantOf ? ` (${guide.language})` : ''}${chapter.number ? ` · Chapter ${chapter.number}` : ''}`,
           href: `/${guide.name}/${chapter.slug}`,
           color: PILLARS[guide.pillar].color,
           kind: 'chapter' as const,

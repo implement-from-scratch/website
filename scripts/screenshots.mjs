@@ -13,6 +13,8 @@ const pages = [
   { name: 'chapter-memory-fundamentals', path: '/memory-allocator-c/01_memory_fundamentals' },
   { name: 'chapter-shell-process-model', path: '/shell-c/process_model' },
   { name: 'chapter-tcp-io-multiplexing', path: '/tcp-server-c/04_io_multiplexing' },
+  { name: 'guide-tcp-server-rust', path: '/tcp-server-rust' },
+  { name: 'roadmap', path: '/roadmap' },
 ];
 
 const variants = [
@@ -44,7 +46,7 @@ for (const variant of variants) {
   const errors = [];
   page.on('pageerror', (err) => errors.push(err.message));
   for (const target of pages) {
-    if (variant.suffix === 'mobile' && !['home', 'chapter-memory-fundamentals', 'guide-ls'].includes(target.name)) continue;
+    if (variant.suffix === 'mobile' && !['home', 'chapter-memory-fundamentals', 'guide-ls', 'roadmap'].includes(target.name)) continue;
     if (variant.suffix === 'collapsed' && !['home', 'chapter-tcp-io-multiplexing'].includes(target.name)) continue;
     errors.length = 0;
     const response = await page.goto(base + target.path, { waitUntil: 'networkidle' });
@@ -108,6 +110,30 @@ for (const variant of variants) {
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${out}/interaction-search-open.png` });
   await check('search opens with Ctrl+K', await page.getByRole('dialog', { name: 'Search' }).isVisible());
+  await page.keyboard.press('Escape');
+
+  // Language versions: the C guide links to its Rust port and back.
+  await page.goto(base + '/tcp-server-c', { waitUntil: 'networkidle' });
+  const languages = page.getByTestId('language-switch');
+  await check('the C guide shows a language switch', await languages.isVisible());
+  await languages.getByRole('link', { name: 'Rust' }).click();
+  await page.waitForURL('**/tcp-server-rust');
+  await check('the Rust link opens the Rust guide', new URL(page.url()).pathname === '/tcp-server-rust');
+  const current = page.getByTestId('language-switch').locator('[aria-current="page"]');
+  await check('Rust is marked as the current language', (await current.textContent())?.trim() === 'Rust');
+  await check(
+    'the sidebar keeps the TCP guide highlighted on the Rust port',
+    (await page.locator('aside.app-sidebar a[href="/tcp-server-c"].shadow-sm').count()) === 1
+  );
+  await page.screenshot({ path: `${out}/interaction-language-switch.png` });
+
+  // The roadmap: one node per original guide, and arrows drawn between them.
+  await page.goto(base + '/roadmap', { waitUntil: 'networkidle' });
+  const nodes = await page.getByTestId('roadmap-node').count();
+  await check(`the roadmap shows the guides (${nodes} nodes)`, nodes >= 8);
+  await check('the roadmap has no node for the Rust port', (await page.locator('[data-testid="roadmap-node"][href="/tcp-server-rust"]').count()) === 0);
+  const arrows = await page.locator('[data-testid="roadmap-graph"] svg path').count();
+  await check(`the roadmap draws its arrows (${arrows} paths)`, arrows > 0);
   await context.close();
 
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 } });

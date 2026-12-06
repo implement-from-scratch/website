@@ -6,6 +6,7 @@ import { getGuides, GuideSummary } from '@/lib/site';
 import { PILLARS } from '@/config/repos';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import InlineText, { plainText } from '@/components/InlineText';
+import LanguageSwitch from '@/components/LanguageSwitch';
 
 export const revalidate = 3600;
 
@@ -78,7 +79,7 @@ export default async function GuidePage({ params }: PageProps) {
           <h1 className="text-[36px] font-extrabold leading-[1.02] tracking-[-0.04em] sm:text-[46px]"><InlineText text={guide.title} /></h1>
           {guide.description && <p className="mt-3 max-w-3xl text-[16.5px] leading-relaxed text-ink-2"><InlineText text={guide.description} /></p>}
           <div className="mt-5 flex flex-wrap items-center gap-2">
-            <span className="chip">C</span>
+            <LanguageSwitch guide={guide} />
             <span className="chip">{guide.chapters.length} chapters</span>
             <span className="chip">{parts.length} parts</span>
           </div>
