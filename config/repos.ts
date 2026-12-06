@@ -62,6 +62,11 @@ export const GUIDES: GuideConfig[] = [
     pillar: 'data',
     summary: 'A Redis-protocol store: hash table, append-only log, crash recovery.',
   },
+  {
+    name: 'bytecode-vm-c',
+    pillar: 'tooling',
+    summary: 'A small language: lexer, Pratt parser, bytecode compiler, stack VM.',
+  },
 ];
 
 export const repos = GUIDES.map((guide) => guide.name);
