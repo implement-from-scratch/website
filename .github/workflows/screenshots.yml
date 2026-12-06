@@ -25,6 +25,8 @@ jobs:
           npm install --no-save playwright@1.49.1
           npx playwright install --with-deps chromium
       - name: Start the server and take screenshots
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           npm start -- -p 3000 &
           for i in $(seq 1 60); do curl -sf http://localhost:3000 > /dev/null && break; sleep 1; done
