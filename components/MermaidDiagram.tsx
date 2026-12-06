@@ -70,20 +70,31 @@ export default function MermaidDiagram({ code }: { code: string }) {
     const root = containerRef.current;
     if (!root || !svg) return;
     const palette = PALETTES[theme];
+    // Colors may come back as "#e7f5ff" or "rgb(231, 245, 255)"; compare as "r,g,b".
+    const normalize = (color: string): string => {
+      const c = color.trim().toLowerCase();
+      const hex = c.match(/^#([0-9a-f]{6})$/);
+      if (hex) {
+        const n = parseInt(hex[1], 16);
+        return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`;
+      }
+      const rgb = c.match(/^rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)/);
+      return rgb ? `${rgb[1]},${rgb[2]},${rgb[3]}` : c;
+    };
     const fills = new Set(
-      [palette.primaryColor, palette.secondaryColor, palette.tertiaryColor, palette.mainBkg].map((c) => c.toLowerCase())
+      [palette.primaryColor, palette.secondaryColor, palette.tertiaryColor, palette.mainBkg].map(normalize)
     );
     const strokeOf = (el: SVGPathElement) =>
-      (el.getAttribute('stroke') || el.style.stroke || '').toLowerCase().replace(/\s/g, '');
+      normalize(el.style.stroke || el.getAttribute('stroke') || getComputedStyle(el).stroke || '');
     root.querySelectorAll<SVGGElement>('.node').forEach((node) => {
       const paths = Array.from(node.querySelectorAll<SVGPathElement>('path'));
       // Hatch strokes are drawn in the fill color; the outline in the border color.
       const hatches = paths.filter((p) => fills.has(strokeOf(p)));
       const outline = paths.find((p) => !fills.has(strokeOf(p)));
       if (hatches.length === 0 || !outline) return;
-      const color = strokeOf(hatches[0]);
+      const [r, g, b] = strokeOf(hatches[0]).split(',');
       hatches.forEach((p) => (p.style.display = 'none'));
-      outline.style.fill = color;
+      outline.style.fill = `rgb(${r}, ${g}, ${b})`;
     });
   }, [svg, theme]);
 
