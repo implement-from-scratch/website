@@ -1,177 +1,128 @@
-import { getRepoInfo, getFileContent, getChapters } from '@/lib/github';
-import { parseReadme } from '@/lib/readme-parser';
-import { MarkdownRenderer } from '@/components/MarkdownRenderer';
-import { Breadcrumbs } from '@/components/Breadcrumbs';
-import { ProgressIndicator } from '@/components/ProgressIndicator';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { getChapters, getFileContent, getRepoInfo } from '@/lib/github';
+import { getGuides, GuideSummary } from '@/lib/site';
+import { PILLARS } from '@/config/repos';
+import { MarkdownRenderer } from '@/components/MarkdownRenderer';
+import ChapterTOC from '@/components/ChapterTOC';
+import InlineText, { plainText } from '@/components/InlineText';
 
 export const revalidate = 3600;
 
 interface PageProps {
-  params: {
-    repo: string;
-    chapter: string;
-  };
+  params: { repo: string; chapter: string };
+}
+
+async function findGuide(name: string): Promise<GuideSummary | undefined> {
+  return (await getGuides()).find((guide) => guide.name === name);
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const guide = await findGuide(params.repo);
+  const chapter = guide?.chapters.find((c) => c.slug === params.chapter);
+  return guide && chapter ? { title: plainText(`${chapter.title} · ${guide.title}`) } : {};
 }
 
 export default async function ChapterPage({ params }: PageProps): Promise<React.JSX.Element> {
-  const { repo: repoName, chapter: chapterSlug } = params;
+  const guide = await findGuide(params.repo);
+  if (!guide) notFound();
 
-  try {
-    const [repoInfo, chapters] = await Promise.all([
-      getRepoInfo(repoName),
-      getChapters(repoName),
-    ]);
+  const index = guide.chapters.findIndex((c) => c.slug === params.chapter);
+  if (index < 0) notFound();
+  const chapter = guide.chapters[index];
 
-    const chapterIndex = chapters.findIndex((c) => c.slug === chapterSlug);
-    const chapter = chapters[chapterIndex];
+  const [repoInfo, files] = await Promise.all([getRepoInfo(guide.name), getChapters(guide.name)]);
+  const file = files.find((f) => f.slug === chapter.slug);
+  const content = file ? await getFileContent(guide.name, file.path) : null;
+  if (!content) notFound();
 
-    if (!chapter) {
-      notFound();
-    }
+  const pillar = PILLARS[guide.pillar];
+  const prev = index > 0 ? guide.chapters[index - 1] : null;
+  const next = index < guide.chapters.length - 1 ? guide.chapters[index + 1] : null;
+  const minutes = Math.max(1, Math.round(content.split(/\s+/).length / 220));
+  const progress = Math.round(((index + 1) / guide.chapters.length) * 100);
 
-    const chapterContent = await getFileContent(repoName, chapter.path);
-    if (!chapterContent) {
-      notFound();
-    }
+  return (
+    <div className="mx-auto grid max-w-6xl gap-10 xl:grid-cols-[minmax(0,1fr)_220px]">
+      <div className="min-w-0 max-w-3xl">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-[13px] font-bold text-ink-3">
+          <Link href="/" className="hover:text-ink">
+            Guides
+          </Link>
+          <span aria-hidden="true">/</span>
+          <Link href={`/${guide.name}`} className="hover:text-ink">
+            <InlineText text={guide.title} />
+          </Link>
+        </nav>
 
-    // Fetch and parse README for title
-    let repoTitle = repoName;
-    try {
-      const readmeContent = await getFileContent(repoName, 'README.md', repoInfo.default_branch);
-      if (readmeContent) {
-        const readmeData = parseReadme(readmeContent, repoName);
-        repoTitle = readmeData.title;
-      }
-    } catch (error) {
-      // Fallback to repo name if README fetch fails
-      console.error(`Error fetching README for ${repoName}:`, error);
-    }
-
-    const chapterNumber = chapter.name.match(/^(\d+)/)?.[1] || '';
-    const chapterTitle = chapter.name
-      .replace(/^\d+[-_]?/, '')
-      .replace('.md', '')
-      .replace(/_/g, ' ')
-      .replace(/\b\w/g, (l) => l.toUpperCase());
-
-    const prevChapter = chapterIndex > 0 ? chapters[chapterIndex - 1] : null;
-    const nextChapter = chapterIndex < chapters.length - 1 ? chapters[chapterIndex + 1] : null;
-
-    const getChapterDisplayName = (chapterName: string): string => {
-      return chapterName
-        .replace(/^\d+[-_]?/, '')
-        .replace('.md', '')
-        .replace(/_/g, ' ')
-        .replace(/\b\w/g, (l) => l.toUpperCase());
-    };
-
-    // Build breadcrumb items
-    const breadcrumbItems = [
-      { label: repoTitle, href: `/${repoName}` },
-      { label: chapterTitle, href: `/${repoName}/${chapterSlug}` },
-    ];
-
-    return (
-      <div className="max-w-4xl mx-auto px-4 md:px-8">
-        {/* Progress indicator */}
-        <ProgressIndicator
-          totalChapters={chapters.length}
-          currentChapterIndex={chapterIndex}
-          repoName={repoName}
-        />
-
-        {/* Breadcrumbs */}
-        <Breadcrumbs items={breadcrumbItems} />
-
-        {/* Chapter header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-4 mb-4">
-            {chapterNumber && (
-              <span className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 text-white font-bold text-xl shadow-lg shadow-blue-500/25">
-                {chapterNumber}
-              </span>
-            )}
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white">
-              {chapterTitle}
-            </h1>
+        <header className="mt-5">
+          <div className="flex items-center gap-3">
+            <span
+              className="flex size-11 items-center justify-center rounded-[10px] border-[1.5px] border-edge-strong font-mono text-[16px] font-black text-[var(--on-pastel)] shadow-sm"
+              style={{ background: pillar.color }}
+            >
+              {chapter.number || index + 1}
+            </span>
+            <span className="label">
+              Chapter {index + 1} of {guide.chapters.length} · {minutes} min read
+            </span>
           </div>
-        </div>
+          <h1 className="mt-4 text-[34px] font-extrabold leading-[1.05] tracking-[-0.04em] sm:text-[44px]"><InlineText text={chapter.title} /></h1>
+          <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Progress through the guide">
+            <div className="h-full rounded-full" style={{ width: `${progress}%`, background: pillar.color }} />
+          </div>
+        </header>
 
-        {/* Main content */}
-        <article id="main-content" className="mb-12">
-          <MarkdownRenderer
-            content={chapterContent}
-            repoName={repoName}
-            branch={repoInfo.default_branch}
-            skipFirstHeading={true}
-          />
+        <article id="chapter-content" className="mt-8">
+          <MarkdownRenderer content={content} repoName={guide.name} branch={repoInfo.default_branch} skipFirstHeading />
         </article>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-8 border-t border-gray-200 dark:border-[#262626]">
-          {prevChapter ? (
+        <nav aria-label="Chapter navigation" className="mt-14 grid gap-3 border-t border-edge pt-6 sm:grid-cols-2">
+          {prev ? (
             <Link
-              href={`/${repoName}/${prevChapter.slug}`}
-              className="group flex items-center gap-3 px-4 sm:px-6 py-3 sm:py-3 rounded-lg bg-gray-50 dark:bg-[#171717] border border-gray-200 dark:border-[#262626] hover:border-gray-300 dark:hover:border-[#404040] hover:bg-gray-100 dark:hover:bg-[#1a1a1a] transition-all order-2 sm:order-1"
-              style={{ minHeight: '60px' }}
+              href={`/${guide.name}/${prev.slug}`}
+              className="group flex items-center gap-3 rounded-[var(--r)] border border-edge bg-surface px-4 py-3 transition-colors hover:border-edge-strong"
             >
-              <svg className="w-5 h-5 text-gray-600 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white transition-colors flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-              <div className="flex-1 min-w-0">
-                <div className="text-xs text-gray-500 dark:text-gray-500 uppercase tracking-wider">Previous</div>
-                <div className="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-blue-400 transition-colors truncate">
-                  {getChapterDisplayName(prevChapter.name)}
-                </div>
-              </div>
+              <span className="text-ink-4 transition-transform group-hover:-translate-x-0.5" aria-hidden="true">
+                ←
+              </span>
+              <span className="min-w-0">
+                <span className="label label-plain block">previous</span>
+                <span className="block truncate text-[14.5px] font-semibold">
+                  <InlineText text={prev.title} />
+                </span>
+              </span>
             </Link>
           ) : (
-            <div className="order-2 sm:order-1"></div>
+            <span className="hidden sm:block" />
           )}
-
-          {nextChapter ? (
-            <Link
-              href={`/${repoName}/${nextChapter.slug}`}
-              className="group flex items-center justify-end gap-3 px-4 sm:px-6 py-3 sm:py-3 rounded-lg bg-gray-50 dark:bg-[#171717] border border-gray-200 dark:border-[#262626] hover:border-gray-300 dark:hover:border-[#404040] hover:bg-gray-100 dark:hover:bg-[#1a1a1a] transition-all order-1 sm:order-2"
-              style={{ minHeight: '60px' }}
-            >
-              <div className="flex-1 min-w-0 text-right">
-                <div className="text-xs text-gray-500 dark:text-gray-500 uppercase tracking-wider">Next</div>
-                <div className="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-blue-400 transition-colors truncate">
-                  {getChapterDisplayName(nextChapter.name)}
-                </div>
-              </div>
-              <svg className="w-5 h-5 text-gray-600 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white transition-colors flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </Link>
-          ) : (
-            <div className="order-1 sm:order-2"></div>
-          )}
-        </div>
+          <Link
+            href={next ? `/${guide.name}/${next.slug}` : `/${guide.name}`}
+            className="group flex items-center justify-end gap-3 rounded-[var(--r)] border border-edge bg-surface px-4 py-3 text-right transition-colors hover:border-edge-strong"
+            style={{ borderRightWidth: 3, borderRightColor: pillar.color }}
+          >
+            <span className="min-w-0">
+              <span className="label label-plain block">{next ? 'next' : 'finished'}</span>
+              <span className="block truncate text-[14.5px] font-semibold">
+                {next ? <InlineText text={next.title} /> : <>Back to <InlineText text={guide.title} /></>}
+              </span>
+            </span>
+            <span className="text-ink-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true">
+              →
+            </span>
+          </Link>
+        </nav>
       </div>
-    );
-  } catch (error) {
-    notFound();
-  }
+
+      <aside className="hidden xl:block">
+        <ChapterTOC containerId="chapter-content" />
+      </aside>
+    </div>
+  );
 }
 
 export async function generateStaticParams() {
-  const { getRepositoriesWithDocs } = await import('@/lib/github');
-  const repos = await getRepositoriesWithDocs();
-  const params: { repo: string; chapter: string }[] = [];
-
-  for (const repo of repos) {
-    const { getChapters } = await import('@/lib/github');
-    const chapters = await getChapters(repo.name);
-    for (const chapter of chapters) {
-      params.push({
-        repo: repo.name,
-        chapter: chapter.slug,
-      });
-    }
-  }
-
-  return params;
+  const guides = await getGuides();
+  return guides.flatMap((guide) => guide.chapters.map((chapter) => ({ repo: guide.name, chapter: chapter.slug })));
 }

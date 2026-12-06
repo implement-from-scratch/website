@@ -1,9 +1,9 @@
-import { getRepositoriesWithDocs } from '@/lib/github';
+import { getGuides } from '@/lib/site';
 import HomePageClient from './page-client';
 
 export const revalidate = 3600;
 
 export default async function HomePage() {
-  const repos = await getRepositoriesWithDocs();
-  return <HomePageClient repos={repos} />;
+  const guides = await getGuides();
+  return <HomePageClient guides={guides} />;
 }

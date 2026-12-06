@@ -1,0 +1,130 @@
+// Takes screenshots of key pages from a running server, for reviewing UI
+// changes in pull requests. Usage: node scripts/screenshots.mjs http://localhost:3000 out/
+import { mkdir } from 'node:fs/promises';
+import { chromium } from 'playwright';
+
+const base = process.argv[2] ?? 'http://localhost:3000';
+const out = process.argv[3] ?? 'screenshots';
+
+const pages = [
+  { name: 'home', path: '/' },
+  { name: 'guide-memory-allocator', path: '/memory-allocator-c' },
+  { name: 'guide-ls', path: '/ls-c' },
+  { name: 'chapter-memory-fundamentals', path: '/memory-allocator-c/01_memory_fundamentals' },
+  { name: 'chapter-shell-process-model', path: '/shell-c/process_model' },
+  { name: 'chapter-tcp-io-multiplexing', path: '/tcp-server-c/04_io_multiplexing' },
+];
+
+const variants = [
+  { suffix: 'light', theme: 'light', viewport: { width: 1440, height: 1000 } },
+  { suffix: 'dark', theme: 'dark', viewport: { width: 1440, height: 1000 } },
+  { suffix: 'mobile', theme: 'light', viewport: { width: 390, height: 844 } },
+  { suffix: 'collapsed', theme: 'light', sidebar: 'collapsed', viewport: { width: 1440, height: 1000 } },
+];
+
+// Long pages are saved as several images of at most SLICE pixels, top first,
+// so each one can be looked at on its own.
+const SLICE = 1400;
+const MAX_SLICES = 5;
+
+await mkdir(out, { recursive: true });
+const browser = await chromium.launch();
+let failures = 0;
+
+for (const variant of variants) {
+  const context = await browser.newContext({ viewport: variant.viewport, deviceScaleFactor: 1 });
+  await context.addInitScript(
+    ([theme, sidebar]) => {
+      localStorage.setItem('theme', theme);
+      localStorage.setItem('sidebar', sidebar);
+    },
+    [variant.theme, variant.sidebar ?? 'open']
+  );
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  for (const target of pages) {
+    if (variant.suffix === 'mobile' && !['home', 'chapter-memory-fundamentals', 'guide-ls'].includes(target.name)) continue;
+    if (variant.suffix === 'collapsed' && !['home', 'chapter-tcp-io-multiplexing'].includes(target.name)) continue;
+    errors.length = 0;
+    const response = await page.goto(base + target.path, { waitUntil: 'networkidle' });
+    // Diagrams render on the client; give Mermaid and the fonts a moment.
+    await page.waitForTimeout(2500);
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    const width = variant.viewport.width;
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    const slices = Math.min(MAX_SLICES, Math.ceil(height / SLICE));
+    for (let i = 0; i < slices; i++) {
+      const y = i * SLICE;
+      await page.screenshot({
+        path: `${out}/${target.name}-${variant.suffix}-${i}.png`,
+        fullPage: true,
+        clip: { x: 0, y, width, height: Math.min(SLICE, height - y) },
+      });
+    }
+    const status = response?.status();
+    const notes = [];
+    if (overflow > 0) notes.push(`page is ${overflow}px wider than the viewport`);
+    if (errors.length) notes.push(`page errors: ${errors.join(' | ')}`);
+    console.log(`${status} ${target.name}-${variant.suffix} (${slices} slices)${notes.length ? '  ' + notes.join('; ') : ''}`);
+    if (overflow > 0) failures++;
+    if (status !== 200 || errors.length) failures++;
+  }
+  await context.close();
+}
+
+// Interaction checks: the sidebar must hide and come back, and the mobile
+// drawer must open and close. Each step is screenshotted.
+{
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+  // Only on the first load: a reload must see what the page saved itself.
+  await context.addInitScript(() => {
+    if (!sessionStorage.getItem('seeded')) {
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('theme', 'light');
+      localStorage.setItem('sidebar', 'open');
+    }
+  });
+  const page = await context.newPage();
+  await page.goto(base + '/', { waitUntil: 'networkidle' });
+  const sidebar = page.locator('aside.app-sidebar');
+  const check = async (label, ok) => {
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}`);
+    if (!ok) failures++;
+  };
+  await check('sidebar visible at start', await sidebar.isVisible());
+  await check('no show button while the sidebar is open', !(await page.getByTestId('sidebar-show').isVisible()));
+  await page.getByTestId('sidebar-hide').click();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/interaction-sidebar-hidden.png` });
+  await check('sidebar hidden after clicking hide', !(await sidebar.isVisible()));
+  await check('show button visible after hiding', await page.getByTestId('sidebar-show').isVisible());
+  await page.reload({ waitUntil: 'networkidle' });
+  await check('hidden state survives a reload', !(await sidebar.isVisible()));
+  await page.getByTestId('sidebar-show').click();
+  await page.waitForTimeout(300);
+  await check('sidebar visible after clicking show', await sidebar.isVisible());
+  await page.keyboard.press('Control+K');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/interaction-search-open.png` });
+  await check('search opens with Ctrl+K', await page.getByRole('dialog', { name: 'Search' }).isVisible());
+  await context.close();
+
+  const mobile = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const m = await mobile.newPage();
+  await m.goto(base + '/', { waitUntil: 'networkidle' });
+  await m.getByRole('button', { name: 'Open navigation' }).click();
+  await m.waitForTimeout(300);
+  await m.screenshot({ path: `${out}/interaction-drawer-open.png` });
+  await check('mobile drawer opens', await m.getByTestId('drawer-close').isVisible());
+  await m.getByTestId('drawer-close').click();
+  await m.waitForTimeout(300);
+  await check('mobile drawer closes', !(await m.getByTestId('drawer-close').isVisible()));
+  await mobile.close();
+}
+
+await browser.close();
+if (failures) {
+  console.error(`${failures} page(s) failed to load cleanly`);
+  process.exit(1);
+}

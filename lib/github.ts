@@ -13,6 +13,29 @@ const getOctokit = () => {
 
 const octokit = getOctokit();
 
+/*
+ * Cache GitHub API responses for the life of the process. A static build
+ * renders the shared layout once per page, and every render asks for the same
+ * repositories and chapter lists; without this, one build makes hundreds of
+ * identical requests. Entries expire after the ISR interval. Failed requests
+ * are not cached.
+ */
+const CACHE_TTL_MS = 60 * 60 * 1000;
+const requestCache = new Map<string, { expires: number; value: Promise<any> }>();
+
+function cachedRequest(route: string, params: Record<string, unknown>): Promise<any> {
+  const key = `${route} ${JSON.stringify(params)}`;
+  const now = Date.now();
+  const hit = requestCache.get(key);
+  if (hit && hit.expires > now) {
+    return hit.value;
+  }
+  const value = octokit.request(route as any, params as any);
+  requestCache.set(key, { expires: now + CACHE_TTL_MS, value });
+  value.catch(() => requestCache.delete(key));
+  return value;
+}
+
 export interface Repository {
   name: string;
   description: string | null;
@@ -37,7 +60,7 @@ export interface Chapter {
 
 export async function getOrganizationRepositories(): Promise<Repository[]> {
   try {
-    const response = await octokit.request('GET /orgs/{org}/repos', {
+    const response = await cachedRequest('GET /orgs/{org}/repos', {
       org: ORG_NAME,
       type: 'public',
       per_page: 100,
@@ -62,7 +85,7 @@ export async function getOrganizationRepositories(): Promise<Repository[]> {
 
 export async function hasDocsFolder(repoName: string): Promise<boolean> {
   try {
-    const response = await octokit.request('GET /repos/{owner}/{repo}/contents/{path}', {
+    const response = await cachedRequest('GET /repos/{owner}/{repo}/contents/{path}', {
       owner: ORG_NAME,
       repo: repoName,
       path: 'docs',
@@ -102,12 +125,15 @@ export async function getRepositoriesWithDocs(): Promise<Repository[]> {
     }
   }
 
-  return reposWithDocs;
+  // Keep the reading order from config/repos.ts.
+  return reposWithDocs.sort(
+    (a, b) => enabledRepos.indexOf(a.name) - enabledRepos.indexOf(b.name)
+  );
 }
 
 export async function getRepoContents(repoName: string, path: string = ''): Promise<RepoContent[]> {
   try {
-    const response = await octokit.request('GET /repos/{owner}/{repo}/contents/{path}', {
+    const response = await cachedRequest('GET /repos/{owner}/{repo}/contents/{path}', {
       owner: ORG_NAME,
       repo: repoName,
       path: path || '.',
@@ -131,7 +157,7 @@ export async function getRepoContents(repoName: string, path: string = ''): Prom
 export async function getFileContent(repoName: string, path: string, branch?: string): Promise<string | null> {
   try {
     const repo = await getRepoInfo(repoName);
-    const response = await octokit.request('GET /repos/{owner}/{repo}/contents/{path}', {
+    const response = await cachedRequest('GET /repos/{owner}/{repo}/contents/{path}', {
       owner: ORG_NAME,
       repo: repoName,
       path: path,
@@ -151,7 +177,7 @@ export async function getFileContent(repoName: string, path: string, branch?: st
 
 export async function getRepoInfo(repoName: string): Promise<Repository> {
   try {
-    const response = await octokit.request('GET /repos/{owner}/{repo}', {
+    const response = await cachedRequest('GET /repos/{owner}/{repo}', {
       owner: ORG_NAME,
       repo: repoName,
     });
@@ -194,7 +220,7 @@ export function getRawFileUrl(repoName: string, path: string, branch: string): s
 export async function getMainReadme(repoName: string): Promise<string | null> {
   try {
     const repo = await getRepoInfo(repoName);
-    const response = await octokit.request('GET /repos/{owner}/{repo}/contents/{path}', {
+    const response = await cachedRequest('GET /repos/{owner}/{repo}/contents/{path}', {
       owner: ORG_NAME,
       repo: repoName,
       path: 'README.md',
@@ -226,7 +252,7 @@ export async function getMainReadme(repoName: string): Promise<string | null> {
 export async function getRawFileContent(repoName: string, path: string): Promise<string | null> {
   try {
     const repo = await getRepoInfo(repoName);
-    const response = await octokit.request('GET /repos/{owner}/{repo}/contents/{path}', {
+    const response = await cachedRequest('GET /repos/{owner}/{repo}/contents/{path}', {
       owner: ORG_NAME,
       repo: repoName,
       path: path,
@@ -598,31 +624,19 @@ async function getChapterDescription(repoName: string, chapterPath: string): Pro
       }
     }
 
-    // Look for first heading
-    for (let i = startIndex; i < Math.min(startIndex + 10, lines.length); i++) {
-      const line = lines[i].trim();
-      if (line.startsWith('#') && line.length > 1) {
-        const heading = line.replace(/^#+\s+/, '').trim();
-        if (heading.length > 0 && heading.length < 100) {
-          return heading;
-        }
-      }
-    }
-
-    // Look for first paragraph
+    // The first sentence of the first paragraph. (The heading is the title,
+    // which the page already shows.)
     for (let i = startIndex; i < lines.length; i++) {
       const line = lines[i].trim();
-      if (line.length > 0 && !line.startsWith('#') && !line.startsWith('```') && !line.startsWith('[')) {
-        const paragraph = line
-          .replace(/\[([^\]]+)\]\([^\)]+\)/g, '$1') // Remove markdown links
-          .replace(/\*\*([^*]+)\*\*/g, '$1') // Remove bold
-          .replace(/\*([^*]+)\*/g, '$1') // Remove italic
-          .trim();
-        
-        if (paragraph.length > 20 && paragraph.length < 150) {
-          return paragraph;
-        }
-      }
+      if (/^(#|```|\[|[-*+>|]|\d+\.|<)/.test(line)) continue;
+      const paragraph = line
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // links
+        .replace(/\*\*([^*]+)\*\*/g, '$1') // bold
+        .replace(/\*([^*]+)\*/g, '$1') // italic
+        .trim();
+      if (paragraph.length < 20) continue;
+      const sentence = paragraph.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? paragraph;
+      return sentence.length > 160 ? `${sentence.slice(0, 157).trimEnd()}...` : sentence;
     }
 
     return null;

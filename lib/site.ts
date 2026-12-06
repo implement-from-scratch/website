@@ -1,0 +1,75 @@
+import { getChapters, getFileContent, getRepositoriesWithDocs } from '@/lib/github';
+import { getGuideConfig, Pillar } from '@/config/repos';
+
+export interface ChapterSummary {
+  slug: string;
+  number: string;
+  title: string;
+}
+
+export interface GuideSummary {
+  name: string;
+  title: string;
+  description: string;
+  pillar: Pillar;
+  summary: string;
+  chapters: ChapterSummary[];
+}
+
+const SMALL_WORDS = new Set(['a', 'an', 'and', 'as', 'at', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'vs', 'with']);
+
+/** "05_coalescing_free.md" -> "Coalescing Free" (used when a chapter has no heading). */
+export function formatChapterTitle(fileName: string): string {
+  return fileName
+    .replace(/^\d+[-_]?/, '')
+    .replace(/\.md$/, '')
+    .split(/[_-]/)
+    .filter(Boolean)
+    .map((word, i) => (i > 0 && SMALL_WORDS.has(word) ? word : word[0].toUpperCase() + word.slice(1)))
+    .join(' ');
+}
+
+/**
+ * The chapter's own title: its first "# " heading without a "Chapter 05:"
+ * prefix. "# Chapter 02: Stat and Metadata" -> "Stat and Metadata".
+ */
+export function headingTitle(markdown: string | null): string | null {
+  const match = markdown?.match(/^#\s+(.+?)\s*$/m);
+  if (!match) return null;
+  return match[1].replace(/^chapter\s+\d+\s*[:.\-–—]\s*/i, '').trim() || null;
+}
+
+/** "05_coalescing_free.md" -> "05" (empty if the file has no number) */
+export function chapterNumber(fileName: string): string {
+  return fileName.match(/^(\d+)/)?.[1] ?? '';
+}
+
+/**
+ * Everything the shell of the site needs: every published guide with its
+ * chapter list, in reading order. Used by the sidebar, search, and home page.
+ */
+export async function getGuides(): Promise<GuideSummary[]> {
+  const repos = await getRepositoriesWithDocs();
+  return Promise.all(
+    repos.map(async (repo) => {
+      const config = getGuideConfig(repo.name);
+      const chapters = await getChapters(repo.name);
+      return {
+        name: repo.name,
+        title: repo.readmeTitle || repo.name,
+        description: repo.readmeDescription || repo.description || '',
+        pillar: config?.pillar ?? 'foundations',
+        summary: config?.summary ?? '',
+        chapters: await Promise.all(
+          chapters.map(async (chapter) => ({
+            slug: chapter.slug,
+            number: chapterNumber(chapter.name),
+            title:
+              headingTitle(await getFileContent(repo.name, chapter.path, repo.default_branch)) ??
+              formatChapterTitle(chapter.name),
+          }))
+        ),
+      };
+    })
+  );
+}

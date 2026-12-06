@@ -1,38 +1,45 @@
 import type { Metadata } from 'next';
 import { Analytics } from '@vercel/analytics/next';
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/ibm-plex-sans/700.css';
+import '@fontsource-variable/jetbrains-mono';
 import './globals.css';
-import { ThemeProvider } from '@/components/ThemeProvider';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
-import { SkipToContent } from '@/components/SkipToContent';
+import { ThemeProvider, themeInitScript } from '@/components/ThemeProvider';
+import AppShell from '@/components/AppShell';
+import { getGuides } from '@/lib/site';
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: 'Implement From Scratch',
-  description: 'Implementation guides for building software from scratch',
-  keywords: ['programming', 'tutorials', 'implementation', 'from scratch', 'software engineering'],
+  title: {
+    default: 'Implement From Scratch',
+    template: '%s · Implement From Scratch',
+  },
+  description:
+    'Open-source guides that rebuild systems software from scratch: memory allocators, shells, TCP servers, and Unix tools, written in C and tested in CI.',
+  keywords: ['systems programming', 'from scratch', 'C', 'memory allocator', 'shell', 'tcp server', 'tutorial'],
   authors: [{ name: 'Implement From Scratch' }],
   openGraph: {
     title: 'Implement From Scratch',
-    description: 'Implementation guides for building software from scratch',
+    description: 'Rebuild systems software from scratch, one tested chapter at a time.',
     type: 'website',
   },
 };
 
-interface RootLayoutProps {
-  children: React.ReactNode;
-}
-
-export default function RootLayout({ children }: RootLayoutProps): React.JSX.Element {
+export default async function RootLayout({ children }: { children: React.ReactNode }): Promise<React.JSX.Element> {
+  const guides = await getGuides();
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="min-h-screen flex flex-col bg-white dark:bg-[#0a0a0a] text-gray-900 dark:text-[#e5e5e5] transition-colors">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <link rel="preload" href="/fonts/Virgil.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </head>
+      <body>
         <ThemeProvider>
-          <SkipToContent />
-          <Header />
-          <main className="flex-1 px-6 py-12">
-            {children}
-          </main>
-          <Footer />
+          <AppShell guides={guides}>{children}</AppShell>
         </ThemeProvider>
         <Analytics />
       </body>
