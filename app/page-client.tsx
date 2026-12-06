@@ -1,102 +1,220 @@
 'use client';
 
-import { useState, useMemo } from 'react';
-import GuideCard from '@/components/GuideCard';
-import { Repository } from '@/lib/github';
+import Link from 'next/link';
+import dynamic from 'next/dynamic';
+import { useMemo, useState } from 'react';
+import { PILLARS, Pillar } from '@/config/repos';
+import type { GuideSummary } from '@/lib/site';
+
+const HandDrawnDiagram = dynamic(() => import('@/components/HandDrawnDiagram'), { ssr: false });
+
+const HOW_IT_WORKS = `
++-------------+      +-------------+      +--------------+
+| read a      |      | write the   |      | run the      |
+| chapter     | ---> | code        | ---> | tests in CI  |
++-------------+      +-------------+      +--------------+
+`;
 
 interface HomePageClientProps {
-  repos: Repository[];
+  guides: GuideSummary[];
 }
 
-export default function HomePageClient({ repos }: HomePageClientProps) {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedFilter, setSelectedFilter] = useState<string | null>(null);
+function GuideCard({ guide, index }: { guide: GuideSummary; index: number }) {
+  const pillar = PILLARS[guide.pillar];
+  const first = guide.chapters[0];
+  return (
+    <article
+      className="card group relative flex flex-col overflow-hidden transition-transform hover:-translate-y-0.5 hover:shadow-lg"
+      style={{ background: `color-mix(in srgb, ${pillar.color} 14%, var(--surface))` }}
+    >
+      <div className="flex items-center gap-2 border-b border-edge px-5 py-3">
+        <span className="swatch" style={{ background: pillar.color }} aria-hidden="true" />
+        <span className="label">{pillar.label}</span>
+        <span className="ms-auto font-mono text-[12px] font-bold text-ink-3">#{String(index + 1).padStart(2, '0')}</span>
+      </div>
+      <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
+        <h3 className="text-[21px] font-extrabold leading-tight tracking-[-0.03em]">
+          <Link href={`/${guide.name}`} className="after:absolute after:inset-0 after:content-['']">
+            {guide.title}
+          </Link>
+        </h3>
+        <p className="mt-2 line-clamp-3 text-[14.5px] leading-relaxed text-ink-2">{guide.description || guide.summary}</p>
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
+          <span className="chip">C</span>
+          <span className="chip">{guide.chapters.length} chapters</span>
+          {first && (
+            <span className="ms-auto text-[13px] font-extrabold transition-transform group-hover:translate-x-0.5">
+              Start reading →
+            </span>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
 
-  const filteredRepos = useMemo(() => {
-    let filtered = repos;
+export default function HomePageClient({ guides }: HomePageClientProps) {
+  const [query, setQuery] = useState('');
+  const [pillar, setPillar] = useState<Pillar | null>(null);
+  const chapterCount = guides.reduce((sum, g) => sum + g.chapters.length, 0);
+  const pillarsInUse = (Object.keys(PILLARS) as Pillar[]).filter((p) => guides.some((g) => g.pillar === p));
+  const firstGuide = guides[0];
 
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(
-        (repo) =>
-          repo.name.toLowerCase().includes(query) ||
-          repo.description?.toLowerCase().includes(query) ||
-          repo.readmeTitle?.toLowerCase().includes(query) ||
-          repo.readmeDescription?.toLowerCase().includes(query)
-      );
-    }
-
-    if (selectedFilter) {
-      filtered = filtered.filter((repo) => {
-        const name = repo.name.toLowerCase();
-        const desc = repo.description?.toLowerCase() || '';
-        const readmeDesc = repo.readmeDescription?.toLowerCase() || '';
-        const filterLower = selectedFilter.toLowerCase();
-        return name.includes(filterLower) || desc.includes(filterLower) || readmeDesc.includes(filterLower);
-      });
-    }
-
-    return filtered;
-  }, [repos, searchQuery, selectedFilter]);
-
-  const availableFilters = ['C', 'C++', 'Rust', 'Systems', 'Shell', 'Unix', 'Linux'];
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return guides.filter(
+      (g) =>
+        (!pillar || g.pillar === pillar) &&
+        (!q ||
+          [g.title, g.description, g.summary, g.name, ...g.chapters.map((c) => c.title)].some((text) =>
+            text.toLowerCase().includes(q)
+          ))
+    );
+  }, [guides, query, pillar]);
 
   return (
-    <div className="max-w-7xl mx-auto">
-      <div className="mb-8 md:mb-12">
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-3">Implementation Guides</h1>
-        <p className="text-base sm:text-lg text-gray-600 dark:text-gray-400">
-          Select a guide to start implementing.
-        </p>
-      </div>
-
-      <div className="mb-8 space-y-4">
-        <div className="relative">
-          <div className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500 dark:text-gray-400">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+    <div className="mx-auto max-w-6xl">
+      {/* Hero */}
+      <section className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10">
+        <div className="flex flex-col justify-center">
+          <p className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-edge bg-surface px-2.5 py-0.5 text-[12px] font-semibold text-ink-2">
+              <span className="size-1.5 rounded-full bg-[var(--mint)]" aria-hidden="true" />
+              {guides.length} guides · {chapterCount} chapters · open source
+            </span>
+          </p>
+          <h1 className="mt-5 text-[44px] font-extrabold leading-[0.95] tracking-[-0.045em] sm:text-[58px] lg:text-[66px]">
+            Systems software,
+            <br />
+            <span className="text-[0.6em] font-bold tracking-[-0.03em]">rebuilt from </span>
+            <span className="mark mt-2">scratch.</span>
+          </h1>
+          <p className="mt-6 max-w-[34rem] text-[17px] font-medium leading-snug">
+            Memory allocators. Shells. TCP servers. Unix tools.{' '}
+            <span className="font-black">Every guide is real C code with tests that run in CI.</span>
+          </p>
+          <p className="mt-3 max-w-[34rem] text-[15px] leading-relaxed text-ink-3">
+            Each guide explains one system chapter by chapter, from the first system call to the edge cases that
+            production code has to handle, and every claim is backed by code you can build and break yourself.
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            {firstGuide && (
+              <Link href={`/${firstGuide.name}`} className="btn btn-lg btn-yellow">
+                Start with {firstGuide.title}
+              </Link>
+            )}
+            <a href="#guides" className="btn btn-lg btn-secondary">
+              Browse all guides
+            </a>
           </div>
-          <input
-            type="text"
-            placeholder="Search guides, tags..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-12 pr-4 py-3.5 md:py-3 bg-gray-50 dark:bg-[#171717] border border-gray-200 dark:border-[#262626] rounded-lg text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-500 focus:outline-none focus:border-blue-500 dark:focus:border-[#404040] transition-colors touch-manipulation"
-            style={{ minHeight: '52px' }}
-          />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          <span className="text-sm text-gray-600 dark:text-gray-400">Filter by:</span>
-          {availableFilters.map((filter) => (
+        <div className="card flex flex-col overflow-hidden" style={{ background: 'color-mix(in srgb, var(--yellow) 10%, var(--surface))' }}>
+          <div className="flex items-center gap-2 border-b border-edge px-5 py-3">
+            <span className="label">How every guide works</span>
+            <span className="ms-auto rounded-[4px] border border-edge bg-surface px-2 py-0.5 text-[11px] font-semibold text-ink-3">
+              hand-drawn diagrams
+            </span>
+          </div>
+          <div className="flex flex-1 items-center justify-center px-2 [&_.card]:border-0 [&_.card]:bg-transparent [&_.card]:shadow-none [&_figure]:my-2">
+            <HandDrawnDiagram source={HOW_IT_WORKS} />
+          </div>
+          <div className="grid grid-cols-3 gap-px border-t border-edge bg-[var(--edge)]">
+            {[
+              [String(guides.length), 'guides'],
+              [String(chapterCount), 'chapters'],
+              ['C', 'language'],
+            ].map(([value, label]) => (
+              <div key={label} className="bg-surface px-4 py-3">
+                <div className="text-[22px] font-extrabold tracking-[-0.03em]">{value}</div>
+                <div className="label">{label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Learning path */}
+      <section id="path" className="mt-16 scroll-mt-20">
+        <p className="label">Learning path</p>
+        <h2 className="mt-1 text-[30px] font-extrabold tracking-[-0.03em]">Read them in this order</h2>
+        <p className="mt-1 max-w-2xl text-[15px] text-ink-3">
+          Each guide stands on its own, but this order introduces one new idea at a time: files, then processes, then
+          memory, then the network.
+        </p>
+        <ol className="mt-6 grid gap-3 md:grid-cols-2">
+          {guides.map((guide, index) => (
+            <li key={guide.name}>
+              <Link
+                href={`/${guide.name}`}
+                className="card-flat flex items-center gap-4 px-4 py-3.5 transition-shadow hover:shadow"
+              >
+                <span
+                  className="flex size-10 shrink-0 items-center justify-center rounded-[9px] border-[1.5px] border-edge-strong font-mono text-[15px] font-black text-[#111]"
+                  style={{ background: PILLARS[guide.pillar].color }}
+                >
+                  {index + 1}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15.5px] font-extrabold">{guide.title}</span>
+                  <span className="block truncate text-[13.5px] text-ink-3">{guide.summary}</span>
+                </span>
+                <span className="text-ink-4" aria-hidden="true">
+                  →
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* All guides */}
+      <section id="guides" className="mt-16 scroll-mt-20">
+        <div className="flex flex-wrap items-end gap-4">
+          <div>
+            <p className="label">All guides</p>
+            <h2 className="mt-1 text-[30px] font-extrabold tracking-[-0.03em]">Pick a system to build</h2>
+          </div>
+          <label className="ms-auto flex h-10 w-full items-center gap-2 rounded-md border border-edge bg-field px-3 shadow-sm sm:w-72">
+            <svg className="size-4 text-ink-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" strokeLinecap="round" />
+            </svg>
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filter by name or chapter"
+              className="h-full flex-1 bg-transparent text-[14px] font-semibold outline-none placeholder:text-ink-4"
+              aria-label="Filter guides"
+            />
+          </label>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter by topic">
+          <button type="button" onClick={() => setPillar(null)} className={`chip ${pillar === null ? 'chip-on' : ''}`}>
+            All
+          </button>
+          {pillarsInUse.map((p) => (
             <button
-              key={filter}
-              onClick={() => setSelectedFilter(selectedFilter === filter ? null : filter)}
-              className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-sm font-medium transition-colors touch-manipulation ${
-                selectedFilter === filter
-                  ? 'bg-blue-500 text-white'
-                  : 'bg-gray-100 dark:bg-[#171717] text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-[#262626] hover:border-gray-300 dark:hover:border-[#404040]'
-              }`}
-              style={{ minHeight: '36px' }}
+              key={p}
+              type="button"
+              onClick={() => setPillar(pillar === p ? null : p)}
+              className={`chip ${pillar === p ? 'chip-on' : ''}`}
+              aria-pressed={pillar === p}
             >
-              {filter}
+              <span className="swatch" style={{ background: PILLARS[p].color }} aria-hidden="true" />
+              {PILLARS[p].label}
             </button>
           ))}
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-        {filteredRepos.map((repo) => (
-          <GuideCard key={repo.name} repo={repo} />
-        ))}
-      </div>
-
-      {filteredRepos.length === 0 && (
-        <div className="text-center py-12">
-          <p className="text-gray-600 dark:text-gray-400">No guides found matching your search.</p>
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {visible.map((guide) => (
+            <GuideCard key={guide.name} guide={guide} index={guides.indexOf(guide)} />
+          ))}
         </div>
-      )}
+        {visible.length === 0 && (
+          <p className="card-flat mt-6 px-5 py-8 text-center text-[15px] text-ink-3">No guide matches that filter.</p>
+        )}
+      </section>
     </div>
   );
 }

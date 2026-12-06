@@ -120,23 +120,17 @@ export async function MarkdownRenderer({ content, repoName, branch, skipFirstHea
     const errorMessage = error?.message || String(error);
     const lineMatch = errorMessage.match(/line (\d+)/i);
 
-    // Fallback: render as plain text with basic formatting
+    // Fallback: show the source so the page is still readable.
     return (
-      <div className="prose prose-invert max-w-none">
-        <div className="bg-red-900/20 border border-red-500/50 rounded-lg p-4 mb-4">
-          <p className="text-red-400 font-semibold mb-2">
-            Error rendering markdown content
-          </p>
-          <p className="text-red-300 text-sm">
+      <div className="prose-ifs">
+        <div className="card-flat mb-4 px-4 py-3">
+          <p className="font-bold text-ink">This page could not be rendered as Markdown.</p>
+          <p className="text-[14px] text-ink-3">
             {errorMessage}
             {lineMatch && ` (around line ${lineMatch[1]})`}
           </p>
         </div>
-        <div className="bg-gray-900 rounded-lg p-4 border border-gray-700">
-          <pre className="whitespace-pre-wrap text-gray-300 text-sm overflow-x-auto">
-            {content}
-          </pre>
-        </div>
+        <pre className="whitespace-pre-wrap px-4">{content}</pre>
       </div>
     );
   }

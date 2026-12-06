@@ -80,13 +80,18 @@ import { octokit } from '@/lib/github';
 - Display user-friendly error states in UI components
 
 ### Styling
-- Use Tailwind CSS for all styling
-- Follow color conventions from `tailwind.config.js`:
-  - Background: `bg-light`/`bg-dark` or `white`/`#0a0a0a`
-  - Text: `text-light`/`text-dark` or `gray-900`/`gray-400`
-  - Borders: `border-light`/`border-dark` or `gray-200`/`#262626`
-- Use `dark:` variant for dark mode styles
-- Responsive classes: `sm:`, `md:`, `lg:`, `xl:`
+- Use Tailwind CSS. Colors come from CSS variables in `app/globals.css` (light under `:root`, dark under `.dark`), exposed to Tailwind as `paper`, `surface`, `surface-2`, `ink`, `ink-2`..`ink-4`, `edge`, `accent`, and `pastel-*`. Do not hard-code grays; the variables switch with the theme.
+- Shared component classes in `globals.css`: `card`, `card-flat`, `btn` (`btn-primary`, `btn-yellow`, `btn-secondary`, `btn-lg`), `chip` (`chip-on`), `kbd`, `label`, `mark` (highlighter word), `swatch`.
+- Each guide has a pillar (`config/repos.ts`) whose pastel color tints its cards and badges.
+- Chapter Markdown is styled by `.prose-ifs`.
+- Fonts: Inter (body), system monospace (code), Virgil (hand-drawn diagrams, OFL, `public/fonts`).
+
+### Diagrams
+- ASCII diagrams in ```` ```text ```` or unlabelled code blocks that contain at least one box are redrawn hand-drawn by `components/HandDrawnDiagram.tsx` (parser in `lib/ascii-diagram.ts`, drawing with rough.js). Readers can switch back to the ASCII.
+- Mermaid blocks render with Mermaid's `handDrawn` look in `components/MermaidDiagram.tsx`.
+
+### Reviewing UI changes
+- The Screenshots workflow builds the site on every pull request and uploads screenshots of key pages (light, dark, mobile) as an artifact.
 
 ### Mobile-First Responsive Design
 

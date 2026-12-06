@@ -2,16 +2,14 @@ import Link from 'next/link';
 
 export default function NotFound() {
   return (
-    <div className="text-center py-12">
-      <h1 className="text-4xl font-bold mb-4">404</h1>
-      <p className="text-gray-600 dark:text-gray-400 mb-6">
-        The page you are looking for does not exist.
-      </p>
-      <Link
-        href="/"
-        className="inline-block px-4 py-2 bg-gray-900 dark:bg-gray-100 text-white dark:text-black rounded hover:opacity-80 transition-opacity"
-      >
-        Go back home
+    <div className="mx-auto max-w-xl py-16 text-center">
+      <p className="label">Error 404</p>
+      <h1 className="mt-3 text-[44px] font-extrabold leading-none tracking-[-0.04em]">
+        This page is <span className="mark">missing.</span>
+      </h1>
+      <p className="mt-5 text-[16px] text-ink-3">The guide or chapter you asked for does not exist, or it moved.</p>
+      <Link href="/" className="btn btn-lg btn-primary mt-8">
+        Back to all guides
       </Link>
     </div>
   );
