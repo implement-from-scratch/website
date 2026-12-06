@@ -47,6 +47,11 @@ export const GUIDES: GuideConfig[] = [
     pillar: 'networking',
     summary: 'Sockets and a non-blocking `epoll` event loop.',
   },
+  {
+    name: 'http-server-c',
+    pillar: 'networking',
+    summary: 'HTTP/1.1 on that event loop: parsing, safe paths, `sendfile`.',
+  },
 ];
 
 export const repos = GUIDES.map((guide) => guide.name);
