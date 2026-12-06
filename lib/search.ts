@@ -33,7 +33,9 @@ function toText(markdown: string): string {
     .replace(/^```.*$/gm, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/[#*_`>|]/g, ' ')
+    // Underscores stay: they are part of identifiers people search for
+    // (copy_within, MAP_ANONYMOUS) far more often than Markdown emphasis.
+    .replace(/[#*`>|]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
