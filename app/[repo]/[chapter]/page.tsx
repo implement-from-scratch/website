@@ -84,6 +84,20 @@ export default async function ChapterPage({ params }: PageProps): Promise<React.
           <MarkdownRenderer content={content} repoName={guide.name} branch={repoInfo.default_branch} skipFirstHeading />
         </article>
 
+        {file && (
+          <p className="mt-10 text-[13.5px] text-ink-3">
+            Found a mistake?{' '}
+            <a
+              href={`https://github.com/implement-from-scratch/${guide.name}/edit/${repoInfo.default_branch}/${file.path}`}
+              className="font-bold text-ink underline decoration-2 underline-offset-2"
+              data-testid="edit-on-github"
+            >
+              Edit this chapter on GitHub
+            </a>
+            .
+          </p>
+        )}
+
         <nav aria-label="Chapter navigation" className="mt-14 grid gap-3 border-t border-edge pt-6 sm:grid-cols-2">
           {prev ? (
             <Link

@@ -15,7 +15,19 @@ interface Entry {
   subtitle: string;
   href: string;
   color: string;
-  kind: 'guide' | 'chapter';
+  kind: 'guide' | 'chapter' | 'text';
+  /** For text matches: the part of subtitle to highlight. */
+  match?: [number, number];
+}
+
+interface TextHit {
+  href: string;
+  guideTitle: string;
+  chapterTitle: string;
+  language: string;
+  snippet: string;
+  matchStart: number;
+  matchEnd: number;
 }
 
 interface CommandPaletteProps {
@@ -55,7 +67,46 @@ export default function CommandPalette({ guides, open, onClose }: CommandPalette
   );
 
   const fuse = useMemo(() => new Fuse(entries, { keys: ['title', 'subtitle'], threshold: 0.35 }), [entries]);
-  const results = query.trim() ? fuse.search(query).map((r) => r.item).slice(0, 10) : entries.filter((e) => e.kind === 'guide');
+  const titleResults = query.trim() ? fuse.search(query).map((r) => r.item).slice(0, 10) : entries.filter((e) => e.kind === 'guide');
+
+  // Matches inside chapter text come from the server, after a short pause
+  // in typing, and are listed after the title matches.
+  const [textHits, setTextHits] = useState<TextHit[]>([]);
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 3) {
+      setTextHits([]);
+      return;
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal: controller.signal })
+        .then((r) => (r.ok ? r.json() : { hits: [] }))
+        .then((data: { hits: TextHit[] }) => setTextHits(data.hits))
+        .catch(() => {});
+    }, 200);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query]);
+
+  const colorOf = useMemo(() => new Map(entries.map((e) => [e.href.split('/')[1], e.color])), [entries]);
+  const shown = new Set(titleResults.map((e) => e.href));
+  const results: Entry[] = [
+    ...titleResults,
+    ...textHits
+      .filter((hit) => !shown.has(hit.href))
+      .map((hit) => ({
+        title: hit.chapterTitle,
+        display: hit.chapterTitle,
+        subtitle: hit.snippet,
+        href: hit.href,
+        color: colorOf.get(hit.href.split('/')[1]) ?? 'var(--accent)',
+        kind: 'text' as const,
+        match: [hit.matchStart, hit.matchEnd] as [number, number],
+      })),
+  ];
 
   useEffect(() => {
     if (open) {
@@ -105,7 +156,7 @@ export default function CommandPalette({ guides, open, onClose }: CommandPalette
               }
               if (e.key === 'Enter') go(results[selected]);
             }}
-            placeholder="Search guides and chapters"
+            placeholder="Search guides, chapters, and chapter text"
             className="h-14 flex-1 bg-transparent text-[15px] font-semibold outline-none placeholder:text-ink-4 focus-visible:outline-none"
             aria-label="Search guides and chapters"
           />
@@ -126,9 +177,19 @@ export default function CommandPalette({ guides, open, onClose }: CommandPalette
                   <span className="block truncate text-[14px] font-bold">
                     <InlineText text={entry.display} />
                   </span>
-                  <span className="block truncate text-[12.5px] text-ink-3">{entry.subtitle}</span>
+                  {entry.match ? (
+                    <span className="line-clamp-2 block text-[12.5px] text-ink-3" data-testid="search-snippet">
+                      {entry.subtitle.slice(0, entry.match[0])}
+                      <mark className="rounded-sm bg-[var(--accent-soft)] px-0.5 text-ink">
+                        {entry.subtitle.slice(entry.match[0], entry.match[1])}
+                      </mark>
+                      {entry.subtitle.slice(entry.match[1])}
+                    </span>
+                  ) : (
+                    <span className="block truncate text-[12.5px] text-ink-3">{entry.subtitle}</span>
+                  )}
                 </span>
-                <span className="label label-plain">{entry.kind}</span>
+                <span className="label label-plain">{entry.kind === 'text' ? 'in text' : entry.kind}</span>
               </button>
             </li>
           ))}
