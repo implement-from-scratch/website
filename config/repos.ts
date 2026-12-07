@@ -95,6 +95,24 @@ export const GUIDES: GuideConfig[] = [
     pillar: 'tooling',
     summary: 'A small language: lexer, Pratt parser, bytecode compiler, stack VM.',
   },
+  {
+    name: 'dns-resolver-c',
+    after: ['tcp-server-c'],
+    pillar: 'networking',
+    summary: 'Ask the root, follow referrals: an iterative DNS resolver over UDP and TCP.',
+  },
+  {
+    name: 'btree-store-c',
+    after: ['kv-store-c'],
+    pillar: 'data',
+    summary: 'Data on disk: pages, a B+tree with splits, and a journal that survives crashes.',
+  },
+  {
+    name: 'debugger-c',
+    after: ['shell-c'],
+    pillar: 'tooling',
+    summary: 'ptrace, int3 breakpoints, ELF symbols, and a backtrace through frame pointers.',
+  },
 ];
 
 export const repos = GUIDES.map((guide) => guide.name);
