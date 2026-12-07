@@ -99,13 +99,13 @@ export const GUIDES: GuideConfig[] = [
     name: 'dns-resolver-c',
     after: ['tcp-server-c'],
     pillar: 'networking',
-    summary: 'Ask the root, follow referrals: an iterative DNS resolver over UDP and TCP.',
+    summary: 'Ask the root, follow referrals: an iterative DNS resolver with EDNS(0) and a TTL cache.',
   },
   {
     name: 'btree-store-c',
     after: ['kv-store-c'],
     pillar: 'data',
-    summary: 'Data on disk: pages, a B+tree with splits, and a journal that survives crashes.',
+    summary: 'Data on disk: pages, a B+tree that splits and merges, a free list, and a crash-safe journal.',
   },
   {
     name: 'debugger-c',
@@ -117,7 +117,7 @@ export const GUIDES: GuideConfig[] = [
     name: 'container-runtime-c',
     after: ['shell-c'],
     pillar: 'foundations',
-    summary: 'Namespaces, pivot_root, and cgroup v2 limits on memory, processes, and CPU.',
+    summary: 'Namespaces, pivot_root, overlay layers, a veth bridge, cgroups, seccomp, and rootless mode.',
   },
 ];
 
