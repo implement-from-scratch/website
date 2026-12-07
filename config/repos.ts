@@ -113,6 +113,12 @@ export const GUIDES: GuideConfig[] = [
     pillar: 'tooling',
     summary: 'ptrace, int3 breakpoints, ELF symbols, and a backtrace through frame pointers.',
   },
+  {
+    name: 'container-runtime-c',
+    after: ['shell-c'],
+    pillar: 'foundations',
+    summary: 'Namespaces, pivot_root, and cgroup v2 limits on memory, processes, and CPU.',
+  },
 ];
 
 export const repos = GUIDES.map((guide) => guide.name);
