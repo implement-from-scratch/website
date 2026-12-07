@@ -30,7 +30,8 @@ export default function RoadmapGraph({ roadmap }: Props) {
   const size = roadmap.levels <= 4 ? 'wide' : roadmap.levels <= 5 ? 'narrow' : 'compact';
   const COL_W = { wide: 270, narrow: 218, compact: 178 }[size];
   const NODE_W = { wide: 214, narrow: 184, compact: 156 }[size];
-  const titleSize = size === 'compact' ? 'text-[13.5px]' : 'text-[15px]';
+  // A compact title may take a third line, which still fits in NODE_H.
+  const titleSize = size === 'compact' ? 'line-clamp-3 text-[13.5px]' : 'line-clamp-2 text-[15px]';
   const width = PAD * 2 + Math.max(0, roadmap.levels - 1) * COL_W + NODE_W;
   const height = TOP + PAD * 2 + Math.max(0, roadmap.maxRows - 1) * ROW_H + NODE_H;
 
@@ -110,7 +111,7 @@ export default function RoadmapGraph({ roadmap }: Props) {
                 background: `color-mix(in srgb, ${color} 30%, var(--surface))`,
               }}
             >
-              <span className={`line-clamp-2 ${titleSize} font-extrabold leading-tight`}>
+              <span className={`${titleSize} font-extrabold leading-tight`}>
                 <InlineText text={guide.title} />
               </span>
               <span className="flex items-center gap-1.5 text-[12px] font-bold text-ink-3">
