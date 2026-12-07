@@ -11,9 +11,7 @@ interface Props {
   roadmap: Roadmap;
 }
 
-const COL_W = 270;
 const ROW_H = 132;
-const NODE_W = 214;
 const NODE_H = 96;
 const PAD = 20;
 /** Room above the nodes for the step labels. */
@@ -26,6 +24,11 @@ const TOP = 34;
  * the page is usable before they appear.
  */
 export default function RoadmapGraph({ roadmap }: Props) {
+  // Narrower columns when there are many steps, so the graph still fits the
+  // page width (about 1100 pixels) without scrolling.
+  const wide = roadmap.levels <= 4;
+  const COL_W = wide ? 270 : 218;
+  const NODE_W = wide ? 214 : 184;
   const width = PAD * 2 + Math.max(0, roadmap.levels - 1) * COL_W + NODE_W;
   const height = TOP + PAD * 2 + Math.max(0, roadmap.maxRows - 1) * ROW_H + NODE_H;
 
