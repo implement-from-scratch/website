@@ -84,10 +84,24 @@ export const GUIDES: GuideConfig[] = [
     variantOf: 'tcp-server-c',
   },
   {
+    name: 'http-server-rust',
+    pillar: 'networking',
+    summary: 'The same file server in Rust: requests that borrow the buffer, sendfile through FFI.',
+    language: 'Rust',
+    variantOf: 'http-server-c',
+  },
+  {
     name: 'kv-store-c',
     after: ['tcp-server-c'],
     pillar: 'data',
     summary: 'A Redis-protocol store: hash table, append-only log, crash recovery.',
+  },
+  {
+    name: 'kv-store-rust',
+    pillar: 'data',
+    summary: 'The same store in Rust: a hash table of boxed chains, replay with a closure.',
+    language: 'Rust',
+    variantOf: 'kv-store-c',
   },
   {
     name: 'bytecode-vm-c',
