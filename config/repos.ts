@@ -125,6 +125,24 @@ export const GUIDES: GuideConfig[] = [
     pillar: 'tooling',
     summary: 'A C subset to x86-64 assembly: lexer, typed AST, and a stack-machine code generator.',
   },
+  {
+    name: 'filesystem-c',
+    after: ['btree-store-c'],
+    pillar: 'data',
+    summary: 'An ext2-style file system in a disk image: inodes, block maps, directories, fsck.',
+  },
+  {
+    name: 'raft-c',
+    after: ['kv-store-c'],
+    pillar: 'data',
+    summary: 'Raft consensus: elections, log replication, persistence, tested under simulated failures.',
+  },
+  {
+    name: 'tcp-ip-stack-c',
+    after: ['tcp-server-c'],
+    pillar: 'networking',
+    summary: 'ARP, IPv4, ICMP, UDP, and TCP in user space on a TAP device, against the Linux kernel.',
+  },
 ];
 
 export const repos = GUIDES.map((guide) => guide.name);
