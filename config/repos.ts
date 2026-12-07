@@ -119,6 +119,12 @@ export const GUIDES: GuideConfig[] = [
     pillar: 'foundations',
     summary: 'Namespaces, pivot_root, overlay layers, a veth bridge, cgroups, seccomp, and rootless mode.',
   },
+  {
+    name: 'compiler-c',
+    after: ['bytecode-vm-c'],
+    pillar: 'tooling',
+    summary: 'A C subset to x86-64 assembly: lexer, typed AST, and a stack-machine code generator.',
+  },
 ];
 
 export const repos = GUIDES.map((guide) => guide.name);
