@@ -13,6 +13,7 @@ const pages = [
   { name: 'chapter-memory-fundamentals', path: '/memory-allocator-c/01_memory_fundamentals' },
   { name: 'chapter-shell-process-model', path: '/shell-c/process_model' },
   { name: 'chapter-tcp-io-multiplexing', path: '/tcp-server-c/04_io_multiplexing' },
+  { name: 'chapter-btree-searching', path: '/btree-store-c/04_searching' },
   { name: 'guide-tcp-server-rust', path: '/tcp-server-rust' },
   { name: 'roadmap', path: '/roadmap' },
 ];
@@ -140,6 +141,13 @@ for (const variant of variants) {
   await page.goto(base + '/kv-store-c/09_compaction', { waitUntil: 'networkidle' });
   const edit = await page.getByTestId('edit-on-github').getAttribute('href');
   await check('chapters link to their file on GitHub', edit === 'https://github.com/implement-from-scratch/kv-store-c/edit/main/docs/09_compaction.md');
+  await check('chapters without a matching exercise show no practice links', (await page.getByTestId('practice-link').count()) === 0);
+  await page.goto(base + '/btree-store-c/04_searching', { waitUntil: 'networkidle' });
+  const practice = await page.getByTestId('practice-link').first().getAttribute('href');
+  await check(
+    'chapters link to their exercise',
+    practice === 'https://www.lowlevelcraft.com/tasks/btree-search?utm_source=implementfromscratch&utm_medium=guide&utm_campaign=btree-store-c'
+  );
   const sitemap = await page.request.get(base + '/sitemap.xml');
   const sitemapText = await sitemap.text();
   await check('sitemap lists chapters', sitemap.ok() && sitemapText.includes('/kv-store-c/09_compaction'));

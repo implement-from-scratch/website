@@ -16,7 +16,7 @@ export default function PracticeLinks({ guide, tasks }: PracticeLinksProps): Rea
       <ul className="mt-3 space-y-2">
         {tasks.map((task) => (
           <li key={task.path} className="text-[14.5px]">
-            <a href={practiceUrl(task, guide)} className="font-semibold underline decoration-accent decoration-2 underline-offset-4">
+            <a href={practiceUrl(task, guide)} data-testid="practice-link" className="font-semibold underline decoration-accent decoration-2 underline-offset-4">
               {task.title}
             </a>{' '}
             <span className="text-ink-3">on {PRACTICE_SITES[task.site].name}</span>
