@@ -21,6 +21,14 @@ const nextConfig = {
     maxInactiveAge: 25 * 1000,
     pagesBufferLength: 2,
   },
+  // Browsers ask for these fixed paths even when the page names its icons.
+  async rewrites() {
+    return [
+      { source: '/favicon.ico', destination: '/icon' },
+      { source: '/apple-touch-icon.png', destination: '/apple-icon' },
+      { source: '/apple-touch-icon-precomposed.png', destination: '/apple-icon' },
+    ];
+  },
   experimental: {
     serverComponentsExternalPackages: ['rehype-mermaid', 'playwright', 'playwright-core'],
   },

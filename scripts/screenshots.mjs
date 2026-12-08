@@ -163,6 +163,10 @@ for (const variant of variants) {
   await check('sitemap lists chapters', sitemap.ok() && sitemapText.includes('/kv-store-c/09_compaction'));
   const og = await page.request.get(base + '/kv-store-c/opengraph-image');
   await check('guides have a social image', og.ok() && (og.headers()['content-type'] ?? '').startsWith('image/png'));
+  for (const path of ['/favicon.ico', '/apple-touch-icon.png', '/apple-touch-icon-precomposed.png']) {
+    const icon = await page.request.get(base + path);
+    await check(`${path} is an image`, icon.ok() && (icon.headers()['content-type'] ?? '').startsWith('image/png'));
+  }
   const ogPng = await og.body();
   const { writeFile } = await import('node:fs/promises');
   await writeFile(`${out}/og-kv-store-c.png`, ogPng);
