@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useMemo, useState } from 'react';
+import { PRACTICE_PITCHES, PRACTICE_SITES, pitchUrl } from '@/config/practice';
 import { PILLARS, Pillar } from '@/config/repos';
 import type { GuideSummary } from '@/lib/site';
 import InlineText from '@/components/InlineText';
@@ -111,27 +112,58 @@ export default function HomePageClient({ guides }: HomePageClientProps) {
           </div>
         </div>
 
-        <div className="card flex flex-col overflow-hidden" style={{ background: 'color-mix(in srgb, var(--yellow) 10%, var(--surface))' }}>
-          <div className="flex items-center gap-2 border-b border-edge px-5 py-3">
-            <span className="label">How every guide works</span>
-            <span className="ms-auto rounded-[4px] border border-edge bg-surface px-2 py-0.5 text-[11px] font-semibold text-ink-3">
-              drawn from the ASCII in the docs
-            </span>
+        <div className="flex flex-col gap-4">
+          <div className="card flex flex-col overflow-hidden" style={{ background: 'color-mix(in srgb, var(--yellow) 10%, var(--surface))' }}>
+            <div className="flex items-center gap-2 border-b border-edge px-5 py-3">
+              <span className="label">How every guide works</span>
+              <span className="ms-auto rounded-[4px] border border-edge bg-surface px-2 py-0.5 text-[11px] font-semibold text-ink-3">
+                drawn from the ASCII in the docs
+              </span>
+            </div>
+            <div className="flex flex-1 items-center justify-center px-3 py-6 [&_.card]:border-0 [&_.card]:bg-transparent [&_.card]:p-0 [&_.card]:shadow-none [&_figure]:my-0 [&_figure]:w-full">
+              <HandDrawnDiagram source={HOW_IT_WORKS} minWidth={0} />
+            </div>
+            <div className="grid grid-cols-3 gap-px border-t border-edge bg-[var(--edge)]">
+              {[
+                [String(guides.length), 'guides'],
+                [String(chapterCount), 'chapters'],
+                ['C', 'language'],
+              ].map(([value, label]) => (
+                <div key={label} className="bg-surface px-4 py-3">
+                  <div className="text-[22px] font-extrabold tracking-[-0.03em]">{value}</div>
+                  <div className="label label-plain">{label}</div>
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="flex flex-1 items-center justify-center px-3 py-6 [&_.card]:border-0 [&_.card]:bg-transparent [&_.card]:p-0 [&_.card]:shadow-none [&_figure]:my-0 [&_figure]:w-full">
-            <HandDrawnDiagram source={HOW_IT_WORKS} minWidth={0} />
-          </div>
-          <div className="grid grid-cols-3 gap-px border-t border-edge bg-[var(--edge)]">
-            {[
-              [String(guides.length), 'guides'],
-              [String(chapterCount), 'chapters'],
-              ['C', 'language'],
-            ].map(([value, label]) => (
-              <div key={label} className="bg-surface px-4 py-3">
-                <div className="text-[22px] font-extrabold tracking-[-0.03em]">{value}</div>
-                <div className="label label-plain">{label}</div>
-              </div>
-            ))}
+
+          <div>
+            <div className="flex items-baseline gap-2">
+              <span className="label">Then build it yourself</span>
+              <span className="ms-auto text-[11px] font-semibold text-ink-3">by the author of these guides</span>
+            </div>
+            <div className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
+              {PRACTICE_PITCHES.map((pitch) => (
+                <a
+                  key={pitch.site}
+                  href={pitchUrl(pitch)}
+                  data-testid="practice-pitch"
+                  className="card group flex flex-col p-4 transition-transform hover:-translate-y-0.5"
+                  style={{ background: `color-mix(in srgb, ${pitch.tint} 10%, var(--surface))` }}
+                >
+                  <span className="label label-plain">hands-on · {pitch.mode}</span>
+                  <span className="mt-1 text-[17px] font-extrabold tracking-[-0.02em]">{PRACTICE_SITES[pitch.site].name}</span>
+                  <span className="mt-2 flex-1 text-[13.5px] leading-snug text-ink-2">{pitch.pitch}</span>
+                  <span className="mt-3 text-[12px] font-semibold text-ink-3">{pitch.facts}</span>
+                  <span className="mt-3 inline-flex min-h-11 items-center justify-center rounded-md bg-[var(--accent)] px-3 text-[14px] font-bold text-white">
+                    {pitch.cta}
+                    <span aria-hidden="true" className="ms-1.5 transition-transform group-hover:translate-x-0.5">
+                      &rarr;
+                    </span>
+                  </span>
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       </section>

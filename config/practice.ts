@@ -24,6 +24,47 @@ export const PRACTICE_SITES: Record<PracticeSite, PracticeSiteInfo> = {
   bds: { name: 'Build Distributed Systems', origin: 'https://builddistributedsystem.com' },
 };
 
+export interface PracticePitch {
+  site: PracticeSite;
+  /** How the work is done, shown above the name. */
+  mode: string;
+  pitch: string;
+  /** Counts from the site, as it states them. */
+  facts: string;
+  cta: string;
+  /** Path on the site the button opens. */
+  path: string;
+  /** Background tint, a CSS color variable. */
+  tint: string;
+}
+
+/** The two practice sites, as pitched under the hero on the home page. */
+export const PRACTICE_PITCHES: PracticePitch[] = [
+  {
+    site: 'llc',
+    mode: 'in the browser',
+    pitch: 'Write the allocator, the lexer, the page tables and the TCP stack yourself, in C, assembly or Rust. Every submission is compiled and run against tests.',
+    facts: '479 tasks · 1,975 tests',
+    cta: 'Try 3 tasks, no account',
+    path: '/',
+    tint: 'var(--blue)',
+  },
+  {
+    site: 'bds',
+    mode: 'in your own editor',
+    pitch: 'Write the nodes yourself. The tests lose, duplicate and delay messages, then check every reply.',
+    facts: '445 challenges · 8 languages',
+    cta: 'Start Track 1 free',
+    path: '/',
+    tint: 'var(--green)',
+  },
+];
+
+export function pitchUrl(pitch: PracticePitch): string {
+  const params = new URLSearchParams({ utm_source: 'implementfromscratch', utm_medium: 'home' });
+  return `${PRACTICE_SITES[pitch.site].origin}${pitch.path}?${params}`;
+}
+
 const llc = (slug: string, title: string): PracticeTask => ({ site: 'llc', path: `/tasks/${slug}`, title });
 const bds = (track: string, slug: string, title: string): PracticeTask => ({
   site: 'bds',

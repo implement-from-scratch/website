@@ -137,6 +137,16 @@ for (const variant of variants) {
   await check(`search finds words inside chapter text (${snippets} hits)`, snippets > 0);
   await page.keyboard.press('Escape');
 
+  // The practice sites under the hero.
+  await page.goto(base + '/', { waitUntil: 'networkidle' });
+  const pitches = await page.getByTestId('practice-pitch').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+  await check(
+    'the home page links to both practice sites',
+    pitches.length === 2 &&
+      pitches[0] === 'https://www.lowlevelcraft.com/?utm_source=implementfromscratch&utm_medium=home' &&
+      pitches[1] === 'https://builddistributedsystem.com/?utm_source=implementfromscratch&utm_medium=home'
+  );
+
   // Edit link, sitemap, and social image.
   await page.goto(base + '/kv-store-c/09_compaction', { waitUntil: 'networkidle' });
   const edit = await page.getByTestId('edit-on-github').getAttribute('href');
