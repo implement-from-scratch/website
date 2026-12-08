@@ -304,7 +304,7 @@ export default function AppShell({ guides, children }: AppShellProps) {
             <ThemeToggle />
             <a
               href="https://buymeacoffee.com/mohitmishra7"
-              className="flex h-9 items-center gap-2 rounded-md border border-edge bg-surface px-3 text-[13px] font-bold shadow-sm transition-transform hover:-translate-y-px"
+              className="hidden h-9 sm:flex items-center gap-2 rounded-md border border-edge bg-surface px-3 text-[13px] font-bold shadow-sm transition-transform hover:-translate-y-px"
               aria-label="Support the project on Buy Me a Coffee"
             >
               <svg
@@ -321,7 +321,7 @@ export default function AppShell({ guides, children }: AppShellProps) {
                 <path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16" />
                 <path d="M8 2.5v2.5M12 2.5v2.5" />
               </svg>
-              <span className="hidden sm:inline">Support</span>
+              <span>Support</span>
             </a>
             <a
               href="https://github.com/implement-from-scratch"
