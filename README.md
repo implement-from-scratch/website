@@ -26,6 +26,8 @@ A Next.js application that displays implementation guides from all repositories 
 
 Repositories to display are configured in `config/repos.ts`. Add repository names to the array to include them in the website.
 
+`config/practice.ts` lists, per chapter, the graded exercises on LowLevelCraft or Build Distributed Systems that build the same thing. They appear under the chapter as "Practice this". Add a task only when it asks the reader to build what the chapter explains.
+
 ## Project Structure
 
 ```
@@ -64,3 +66,7 @@ website/
 4. Each guide page (`/[repo]`) shows an interactive flow diagram of all chapters
 5. Chapter pages (`/[repo]/[chapter]`) display individual chapter markdown files with prev/next navigation
 6. All pages use ISR with a 1-hour revalidation interval
+
+## License
+
+MIT, like every guide in the organization. See `LICENSE`.
