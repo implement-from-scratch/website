@@ -322,6 +322,13 @@ export default function AppShell({ guides, children }: AppShellProps) {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <span className="font-bold text-ink">Implement From Scratch</span>
             <span>Open-source guides to how systems software works, written as code you can run.</span>
+            <span>
+              Code and text are{' '}
+              <a href="https://opensource.org/license/mit" className="underline decoration-2 underline-offset-4">
+                MIT licensed
+              </a>
+              .
+            </span>
             <a href="https://github.com/implement-from-scratch" className="ms-auto font-semibold underline decoration-accent decoration-2 underline-offset-4">
               github.com/implement-from-scratch
             </a>

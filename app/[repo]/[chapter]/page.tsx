@@ -8,6 +8,8 @@ import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import ChapterTOC from '@/components/ChapterTOC';
 import InlineText, { plainText } from '@/components/InlineText';
 import LanguageSwitch from '@/components/LanguageSwitch';
+import PracticeLinks from '@/components/PracticeLinks';
+import { practiceFor } from '@/config/practice';
 
 export const revalidate = 3600;
 
@@ -83,6 +85,8 @@ export default async function ChapterPage({ params }: PageProps): Promise<React.
         <article id="chapter-content" className="mt-8">
           <MarkdownRenderer content={content} repoName={guide.name} branch={repoInfo.default_branch} skipFirstHeading />
         </article>
+
+        <PracticeLinks guide={guide.name} tasks={practiceFor(guide.name, chapter.slug)} />
 
         {file && (
           <p className="mt-10 text-[13.5px] text-ink-3">

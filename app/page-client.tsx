@@ -82,7 +82,7 @@ export default function HomePageClient({ guides }: HomePageClientProps) {
           <p className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-edge bg-surface px-2.5 py-0.5 text-[12px] font-semibold text-ink-2">
               <span className="size-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
-              {guides.length} guides · {chapterCount} chapters · open source
+              {guides.length} guides · {chapterCount} chapters · MIT licensed
             </span>
           </p>
           <h1 className="mt-5 text-[44px] font-extrabold leading-[0.95] tracking-[-0.045em] sm:text-[58px] lg:text-[66px]">
