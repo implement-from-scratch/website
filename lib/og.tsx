@@ -84,3 +84,29 @@ export function ogCard({ eyebrow, title, detail, pillar }: CardProps): ImageResp
     OG_SIZE
   );
 }
+
+/** The `{}` mark from the sidebar, as a square icon `px` pixels wide. */
+export function brandIcon(px: number): ImageResponse {
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: '100%',
+          height: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          background: '#e8590c',
+          borderRadius: px * 0.2,
+          color: '#ffffff',
+          fontSize: px * 0.5,
+          fontWeight: 700,
+          letterSpacing: -px * 0.02,
+        }}
+      >
+        {'{}'}
+      </div>
+    ),
+    { width: px, height: px }
+  );
+}
